@@ -37,6 +37,8 @@
 
 ## Benchmarks: Receipts, Not Hype / 硬核实测数据（绝不嘴炮）
 
+> **[Full Methodology, 17-Server Breakdown & Edge-Case Disclosures →](docs/BENCHMARKS.md)**
+
 All benchmarks below use **paired AB/BA cold starts**, **nearest-rank percentiles**, and **keep every tail spike** (zero outlier trimming). Verified across **50 automated suites (1,011 explicit checks, 50/50 PASS)** on Windows 11 + Linux VM (Godot 4.6.1, 4.7.2, 4.8-stable).
 
 ### 1. Protocol & 8x Concurrent Fan-Out vs. 17 Public GitHub Godot MCPs
@@ -238,14 +240,17 @@ node bin/godot-pipeline.mjs --project-path ./my-game project inspect --options '
 ## Running the Self-Contained Test Suite / 运行自包含自动化验收
 
 ```bash
-# Run all self-contained verification suites (creates isolated temporary Godot projects, zero pollution)
-node tests/verify_suite.mjs
+# 1. Fast smoke test (~20s, zero extra SDK / export-template deps — recommended first run)
+npm test
 
-# Run a single suite (e.g., multi-instance + live script hot-reload)
-node tests/verify_multi_and_reload.mjs
+# 2. Full 38 self-contained verification suites (creates isolated temporary Godot projects, zero pollution)
+npm run test:full
 
-# Run Go native host unit tests
-cd native && go test ./...
+# 3. Optional C# / OmniSharp / NetCoreDbg suite
+npm run test:managed
+
+# 4. Native Go host unit tests
+npm run test:go
 ```
 
 ---

@@ -1,17 +1,24 @@
 // One invocation, no daemon. Each child emits an independent JSON report.
+// Tiers:
+//   --smoke   : fast 5-suite verification (zero extra SDK/export-template deps)
+//   (default) : full 38 self-contained suites
+//   --managed : C# / OmniSharp / NetCoreDbg suite
+//   --all     : full + managed
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import path from 'node:path';
 import fs from 'node:fs';
 import {root,atomic,readJSON} from '../lib/config.mjs';
 const choices=new Set(process.argv.slice(2));
-for(const key of choices)if(!['--managed','--local','--all'].includes(key))throw Error('Unknown option '+key);
+for(const key of choices)if(!['--smoke','--managed','--local','--all'].includes(key))throw Error('Unknown option '+key);
 const selected=flag=>choices.has(flag)||choices.has('--all');
-const base=!choices.size||selected('--local');
-const tests=[...(base?['matrix','cold','docs','migration','modern','search','trace','multiplayer','input_spaces','ui','audio','memory','animation','asset_views','batch_compare','hierarchy','node_query','live_nodes','interop','web','spatial','lifecycle','transport','physics','runtime','editor','playtest','resources','debug','protocol','studio','workshop','http','headless_editor','embedded','direct_studio','frameworks','multi_and_reload']:[]),
-  ...(selected('--managed')?['managed']:[])];
+const smokeOnly=choices.has('--smoke')&&!choices.has('--local')&&!choices.has('--all');
+const base=!smokeOnly&&(!choices.size||selected('--local'));
+const smoke=['search','modern','runtime','editor','multi_and_reload'];
+const full=['matrix','cold','docs','migration','modern','search','trace','multiplayer','input_spaces','ui','audio','memory','animation','asset_views','batch_compare','hierarchy','node_query','live_nodes','interop','web','spatial','lifecycle','transport','physics','runtime','editor','playtest','resources','debug','protocol','studio','workshop','http','headless_editor','embedded','direct_studio','frameworks','multi_and_reload'];
+const tests=[...(smokeOnly?smoke:base?full:[]), ...(selected('--managed')?['managed']:[])];
 const names={matrix:'matrix-'+process.platform,editor:'editor_extra',runtime:'runtime_extra'};
-const r={ok:false,started:new Date().toISOString(),planned:tests,platform:process.platform,node:process.version,runs:[]};
+const r={ok:false,tier:smokeOnly?'smoke':selected('--all')?'all':selected('--managed')&&!base?'managed':'full',started:new Date().toISOString(),planned:tests,platform:process.platform,node:process.version,runs:[]};
 const out=path.join(root,'tests','out');
 fs.mkdirSync(out,{recursive:true});
 const save=()=>atomic(path.join(out,'suite.json'),JSON.stringify(r,null,2)+'\n');

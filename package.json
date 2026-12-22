@@ -11,6 +11,12 @@
     "godot-pipeline": "./bin/godot-pipeline.mjs",
     "godot-pipeline-mcp": "./bin/godot-pipeline-mcp.mjs"
   },
+  "scripts": {
+    "test": "node tests/verify_suite.mjs --smoke",
+    "test:full": "node tests/verify_suite.mjs",
+    "test:managed": "node tests/verify_suite.mjs --managed",
+    "test:go": "go test -C native ./..."
+  },
   "keywords": [
     "godot",
     "godot4",
