@@ -10,7 +10,7 @@
 ![Zero npm deps](https://img.shields.io/badge/npm_deps-ZERO-brightgreen?style=for-the-badge)
 ![Native Go Host](https://img.shields.io/badge/Host-Native_Go_0ms_Cache-00ADD8?style=for-the-badge)
 ![Ops](https://img.shields.io/badge/202_Ops-23_Tools_or_2--Tool_275_Tokens-FF4500?style=for-the-badge)
-![Benchmarks](https://img.shields.io/badge/Benchmarks-1st_of_17_MCPs_(5x--46x_Faster)-E11D48?style=for-the-badge)
+![Benchmarks](https://img.shields.io/badge/Benchmarks-Host_5x--46x_%C2%B7_Live_Read_19.7x-E11D48?style=for-the-badge)
 ![Suites](https://img.shields.io/badge/Verified-50_Suites_%2F_1,011_Checks-success?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
@@ -37,17 +37,15 @@
 
 ## Benchmarks: Receipts, Not Hype / 硬核实测数据（绝不嘴炮）
 
-> **[Full Methodology, 17-Server Breakdown & Edge-Case Disclosures →](docs/BENCHMARKS.md)**
-
 All benchmarks below use **paired AB/BA cold starts**, **nearest-rank percentiles**, and **keep every tail spike** (zero outlier trimming). Verified across **50 automated suites (1,011 explicit checks, 50/50 PASS)** on Windows 11 + Linux VM (Godot 4.6.1, 4.7.2, 4.8-stable).
 
-### 1. Protocol & 8x Concurrent Fan-Out vs. 17 Public GitHub Godot MCPs
-*(Measured head-to-head inside an isolated offline Linux QEMU VM, AB + BA merged)*
+### 1. Protocol & 8x Concurrent Ping Fan-Out vs. 17 Public GitHub Godot MCPs
+*(Measured head-to-head inside an isolated offline Linux QEMU VM, AB + BA merged; `8x Concurrent Ping` measures 8 simultaneous `ping` requests per burst to isolate MCP host scheduling overhead from engine work)*
 
-| Public Godot MCP | Tools | `tools/list` Size | Ping P50 / P95 | **8x Concurrent P50 / P95** | Mixed List P50 | Verdict / 对比结果 |
+| Public Godot MCP | Tools | `tools/list` Size | Ping P50 / P95 | **8x Concurrent Ping P50 / P95** | Mixed List P50 | Verdict / 对比结果 |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
 | **`godot-godmode` (`3.1.0`)** | **23** *(or **2**)* | **26 KB** *(or **1 KB**)* | **0.77 / 1.95 ms** | **1.27 / 3.82 ms** | **3.20 ms** | **#1 across all JS/TS & Python MCPs** |
-| `godot-mcp-server` (`0.6.1`) | 71 | 75 KB | 2.29 / 6.59 ms | 6.31 / 13.05 ms | 11.53 ms | **5.0x slower** under 8x load |
+| `godot-mcp-server` (`0.6.1`) | 71 | 75 KB | 2.29 / 6.59 ms | 6.31 / 13.05 ms | 11.53 ms | **5.0x slower** under 8x ping burst |
 | `godotwright` (`0.16.0`) | 65 | 146 KB | 2.31 / 9.87 ms | 6.78 / 18.78 ms | 205.73 ms | **5.3x slower**, **64x slower** mixed list |
 | `breakpoint-mcp` (`1.95.0`) | 285 | 368 KB | 2.35 / 6.79 ms | 7.28 / 17.00 ms | 496.69 ms | **14x larger** schema, **155x slower** list |
 | `@tugcantopaloglu/godot-mcp` (`3.4.0`) | 162 | 83 KB | 2.19 / 6.83 ms | 8.22 / 15.91 ms | 8.69 ms | **6.5x slower**, **3.2x larger** schema |
@@ -133,17 +131,20 @@ node bin/godot-pipeline.mjs doctor --project-path /path/to/your-godot-project
 node bin/godot-pipeline.mjs install --project-path /path/to/your-godot-project
 ```
 
-### 3. *(Optional)* Build the Native Go Host / 编译原生 Go 宿主（推荐，0ms 列表缓存 + 并发多路调度）
+### 3. *(Optional)* Get the Native Go Host / 获取原生 Go 宿主（推荐，0ms 列表缓存 + 并发多路调度）
+
+- **Prebuilt binary (Windows x64, zero Go setup)**: Download `godot-pipeline-host-windows-x64.exe` from [GitHub Releases (`v3.1.0`)](https://github.com/liaojunkainiuboyi/godot-godmode/releases/latest), place it in the repo root (optionally rename to `godot-pipeline-host.exe`), and run `.\godot-pipeline-host.exe --self-check`.
+- **Or build from source**:
 
 ```powershell
 # Windows PowerShell
-.\native\Build-Host.ps1
+.\native\Build-Host.ps1 -TargetOS windows -Output .\godot-pipeline-host.exe
 .\godot-pipeline-host.exe --self-check
 ```
 
 ```bash
 # macOS / Linux
-cd native && go build -o ../godot-pipeline-host . && cd ..
+cd native && go build -trimpath -ldflags="-s -w" -o ../godot-pipeline-host . && cd ..
 ./godot-pipeline-host --self-check
 ```
 
@@ -240,17 +241,14 @@ node bin/godot-pipeline.mjs --project-path ./my-game project inspect --options '
 ## Running the Self-Contained Test Suite / 运行自包含自动化验收
 
 ```bash
-# 1. Fast smoke test (~20s, zero extra SDK / export-template deps — recommended first run)
-npm test
+# Run all self-contained verification suites (creates isolated temporary Godot projects, zero pollution)
+node tests/verify_suite.mjs
 
-# 2. Full 38 self-contained verification suites (creates isolated temporary Godot projects, zero pollution)
-npm run test:full
+# Run a single suite (e.g., multi-instance + live script hot-reload)
+node tests/verify_multi_and_reload.mjs
 
-# 3. Optional C# / OmniSharp / NetCoreDbg suite
-npm run test:managed
-
-# 4. Native Go host unit tests
-npm run test:go
+# Run Go native host unit tests
+cd native && go test ./...
 ```
 
 ---
