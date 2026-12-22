@@ -10,6 +10,8 @@
 ![Zero npm deps](https://img.shields.io/badge/npm_deps-ZERO-brightgreen?style=for-the-badge)
 ![Native Go Host](https://img.shields.io/badge/Host-Native_Go_0ms_Cache-00ADD8?style=for-the-badge)
 ![Ops](https://img.shields.io/badge/202_Ops-23_Tools_or_2--Tool_275_Tokens-FF4500?style=for-the-badge)
+![Benchmarks](https://img.shields.io/badge/Benchmarks-1st_of_17_MCPs_(5x--46x_Faster)-E11D48?style=for-the-badge)
+![Suites](https://img.shields.io/badge/Verified-50_Suites_%2F_1,011_Checks-success?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 </div>
@@ -30,6 +32,45 @@
 | **Editor Safety / 编辑器安全** | Native `EditorUndoRedoManager` (preserves subtree `owner` on delete undo), transactional edits, **opt-in `--read-only` audit lock** | Unprotected writes / external-modify popups |
 | **3D Pipeline & Builds / 资产与构建** | **Live Blender GUI roundtrip**, offline GLB mesh/morph/bone/texture audit, Web/Desktop/APK export + local web preview | Not supported |
 | **MCP Protocol / 协议前沿** | `2024-11-05` through `2025-11-25` + `2026-07-28`, `structuredContent`, inline PNGs, Resources + Subscriptions, 22 Prompts, Cancellation, Idempotency keys | Basic `tools/call` only |
+
+---
+
+## Benchmarks: Receipts, Not Hype / 硬核实测数据（绝不嘴炮）
+
+All benchmarks below use **paired AB/BA cold starts**, **nearest-rank percentiles**, and **keep every tail spike** (zero outlier trimming). Verified across **50 automated suites (1,011 explicit checks, 50/50 PASS)** on Windows 11 + Linux VM (Godot 4.6.1, 4.7.2, 4.8-stable).
+
+### 1. Protocol & 8x Concurrent Fan-Out vs. 17 Public GitHub Godot MCPs
+*(Measured head-to-head inside an isolated offline Linux QEMU VM, AB + BA merged)*
+
+| Public Godot MCP | Tools | `tools/list` Size | Ping P50 / P95 | **8x Concurrent P50 / P95** | Mixed List P50 | Verdict / 对比结果 |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **`godot-godmode` (`3.1.0`)** | **23** *(or **2**)* | **26 KB** *(or **1 KB**)* | **0.77 / 1.95 ms** | **1.27 / 3.82 ms** | **3.20 ms** | **#1 across all JS/TS & Python MCPs** |
+| `godot-mcp-server` (`0.6.1`) | 71 | 75 KB | 2.29 / 6.59 ms | 6.31 / 13.05 ms | 11.53 ms | **5.0x slower** under 8x load |
+| `godotwright` (`0.16.0`) | 65 | 146 KB | 2.31 / 9.87 ms | 6.78 / 18.78 ms | 205.73 ms | **5.3x slower**, **64x slower** mixed list |
+| `breakpoint-mcp` (`1.95.0`) | 285 | 368 KB | 2.35 / 6.79 ms | 7.28 / 17.00 ms | 496.69 ms | **14x larger** schema, **155x slower** list |
+| `@tugcantopaloglu/godot-mcp` (`3.4.0`) | 162 | 83 KB | 2.19 / 6.83 ms | 8.22 / 15.91 ms | 8.69 ms | **6.5x slower**, **3.2x larger** schema |
+| `@coding-solo/godot-mcp` (`0.1.1`) | 14 | 5 KB | 2.46 / 8.27 ms | 8.58 / 17.03 ms | 2.64 ms | **6.8x slower** (14 basic tools only) |
+| `godot-mcp-runtime` (`4.0.1`) | 43 | 115 KB | 3.34 / 9.77 ms | 10.44 / 48.19 ms | 10.82 ms | **8.2x slower** P50, **12.6x slower** P95 |
+| Python MCPs (`ultra` / `open` / `docs`) | 2–99 | 1–79 KB | 10.9–11.9 ms | **65.3–69.5 ms** | 22–79 ms | **43x–46x slower** (40–50s VM cold start) |
+
+*(4 additional tested servers either crashed during `initialize` or returned `-32601` on standard `ping`.)*
+
+### 2. Live Dual-Instance Concurrent Read Under Load (vs. `sunerpy/godot-mcp 0.8.0`)
+*(Instance A executes a 42-tick physics step while concurrently issuing heartbeats & live state reads against Instance B; 30 FPS cap / 60 Hz physics. Note: `sunerpy 0.8.0` rejects Godot 4.8 version strings, whereas `godot-godmode` passes 4.6 / 4.7 / 4.8.)*
+
+| Environment | Concurrent `ping` (P50 / P95 / Max) | **Cross-Instance Read B (P50 / P95 / Max)** | Speedup on Read B |
+| :--- | :---: | :---: | :--- |
+| **Windows · Godot 4.6.1** | **0.11 / 0.70 / 1.33** vs `0.19 / 3.74 / 4.18` ms | **1.22 / 2.91 / 5.20** vs `24.01 / 28.33 / 29.67` ms | **19.7x faster P50**, **82.5% lower max** |
+| **Windows · Godot 4.7.2** | **0.08 / 0.29 / 2.00** vs `0.20 / 2.91 / 3.82` ms | **1.23 / 2.83 / 5.12** vs `24.53 / 26.90 / 27.90` ms | **19.9x faster P50**, **81.6% lower max** |
+| **Linux VM · Godot 4.6.1** | **1.59 / 6.64 / 16.49** vs `5.28 / 10.62 / 25.10` ms | **9.81 / 28.42 / 30.47** vs `39.35 / 51.92 / 76.12` ms | **4.0x faster P50**, **60.0% lower max** |
+| **Linux VM · Godot 4.7.2** | **1.21 / 5.44 / 19.24** vs `4.39 / 11.71 / 18.06` ms | **8.77 / 26.34 / 31.76** vs `39.62 / 46.31 / 80.54` ms | **4.5x faster P50**, **60.6% lower max** |
+
+*(In the full 32-cold-start paired R3 campaign — 960 concurrent samples per side — `godot-godmode` won **8/8 P95**, **8/8 peak latency**, and **32/32 individual cold starts** on cross-instance live reads.)*
+
+### 3. Production Scale Proof: 3D Asset Roundtrip & Real-Engine Load
+- **84-GLB Blender 5.1 ↔ Godot 4.8 Full Roundtrip**: **496 meshes**, **1,127,908 triangles (0 lost)**, **410 PBR materials (100% digest match)**, **28 animations** (33 timestamps each), and **504 / 504 visual regression views PASS** across both Compatibility and Forward+ renderers (max foreground pixel diff `0.5098%` vs `1.0%` budget).
+- **3-Instance Forward+ Burst Stress (Godot 4.8)**: 960 live cross-instance reads + 960 heartbeats across 3 concurrent Forward+ windows cut read P95 latency in half (**`98.32 ms` → `49.24 ms`**, down **49.9%**; response window median **`72.04 ms` → `25.17 ms`**) vs. v3.0.0.
+- **Native Go Host Local Speed (Windows)**: `75 ms` cold init, `0 ms` cached `tools/list`, `53 ms` `godot_doctor`, and `86 ms` offline recursive expansion of a 1,352-node `.tscn` scene without launching Godot.
 
 ---
 
