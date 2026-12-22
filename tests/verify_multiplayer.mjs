@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import dgram from 'node:dgram';
+import {once} from 'node:events';
+import {Client,fixture,removeFixture,stopOwned,report,out,until} from './testkit.mjs';
+import {install,endpoint,alive} from '../lib/config.mjs';
+const game=fs.readFileSync(new URL('../examples/network-lab.gd',import.meta.url),'utf8');
+const project=fixture(game);
+const r={ok:false,checks:[]},owned=new Map(),client=new Client(project);
+const check=(name,b)=>{assert(b,name);r.checks.push(name)};
+async function free(){
+ const sock=dgram.createSocket('udp4');
+ sock.bind(0,'127.0.0.1');await once(sock,'listening');
+ const port=sock.address().port;sock.close();await once(sock,'close');return port;
+}
+const names=['server','alice','bob'],port=await free();
+const players=names.map((instance,i)=>({instance,max_fps:100,user_args:[(i?'--join=':'--listen=')+port,'--label=测试 '+instance]}));
+const targets=[{path:'.',props:['score','last_sender','setup_error']}];
+const base={instances:names,targets,authority:'server'};
+const run=(id,tool,args={},code)=>client.runtime(id,tool,{timeout:15000,...args},code);
+const peers=(instance,options={},code)=>client.call('world',{op:'peers',instance,options},code);
+const qa=(op,options,code,extra={})=>client.call('qa',{op,options,timeout:40000,...extra},code);
+const mp=(opt={},code)=>qa('multiplayer',{...base,...opt},code);
+const set=(id,prop,value)=>run(id,'inspect',{op:'set_prop',path:'/root/Main',prop,value});
+const offline=()=>names.every(instance=>!endpoint({project_path:project,instance},'runtime'));
+const stop=async id=>{const row=await run(id,'stop');assert(row.stopped&&!row.forced);owned.delete(id)};
+const play=async({instance,...opts})=>{
+ const s=await run(instance,'launch',{headless:true,wait:true,...opts});
+ assert(!s.reused);owned.set(instance,s.pid);return s;
+};
+try{
+ install({project_path:project});r.server=(await client.init()).serverInfo;
+ r.version=(await client.call('doctor')).version;
+ for(const user_args of [['--gp-instance','bad'],['--'],['++'],['a\nb'],[77],Array(33).fill('x')])await run('server','launch',{user_args},'INVALID_ARGUMENT');
+ await qa('session',{players:[players[0],{instance:'bob',user_args:['--gp-scene']} ]},'INVALID_ARGUMENT');
+ check('reserved game args rejected before launch',offline());
+ await play({instance:'local',max_fps:60});
+ const off=await peers('local');
+ check('offline peer not confused with a server',off.status==='offline'&&!off.connected&&!off.server&&off.peer_id===null);
+ await peers('local',{path:'missing'},'NOT_FOUND');
+ await stop('local');
+ for(const row of players){const s=await play(row);assert(s.user_args_applied)}
+ const args=await client.call('world',{op:'observe',instance:'alice',options:{targets:[{path:'.',props:['label']}]}});
+ check('real game received Unicode and spaces',args.values[0]==='测试 alice');
+ const again=await run('alice','launch',{user_args:['--label=changed'],wait:true});
+ check('reuse explicitly reports ignored args',again.reused&&again.user_args_applied===false);
+ await qa('session',{players:[{instance:'empty'},players[1]]},'BUSY');
+ check('session refuses external owners',!endpoint({project_path:project,instance:'empty'},'runtime')&&[...owned.values()].every(alive));
+ const initial=await mp({stable:3,wait_ms:5000,interval_ms:50});r.initial=initial;
+ check('three ENet processes, full relay and unique peer IDs',initial.passed&&initial.peers.every(q=>q.connected&&q.transport==='ENetMultiplayerPeer'&&q.peers.length===2)&&initial.peers[0].peer_id===1);
+ check('no IP addresses and direct ENet statistics available',initial.peers.map(p=>p.direct.length).join()==='2,1,1'&&!JSON.stringify(initial.peers).includes('127.0.0.1'));
+ const wrong=await mp({authority:'alice'});
+ check('wrong owner detected',!wrong.passed&&wrong.errors.every(e=>e.code==='AUTHORITY'));
+ const incomplete=await mp({instances:['server','alice']});
+ check('unexpected client detected',!incomplete.passed&&incomplete.errors.some(e=>e.code==='ROUTES'));
+ await set('alice','request_points',17);
+ await until(async()=> (await client.call('world',{op:'observe',instance:'server',options:{targets}})).values[0]===17);
+ const synced=await mp({stable:4,wait_ms:3000,interval_ms:50});r.replicated=synced;
+ check('reliable RPC reached server and second guest with correct sender',synced.passed&&synced.peers.every(p=>p.state.values[0]===17&&p.state.values[1]===synced.peers[1].peer_id));
+ await set('bob','score',999);
+ const bad=await mp({wait_ms:210,interval_ms:50});r.desync=bad.errors;
+ check('connected desync isolated to Bob.score',!bad.passed&&bad.samples>1&&bad.errors.length===1&&bad.errors[0].instance==='bob'&&bad.errors[0].code==='STATE'&&bad.errors[0].first.prop==='score');
+ await set('alice','request_points',8);
+ const ok=await mp({stable:3,wait_ms:3000,interval_ms:40});
+ check('authoritative RPC resynchronizes peers',ok.passed&&ok.peers.every(p=>p.state.values[0]===25));
+ await run('bob','eval',{code:'Engine.get_main_loop().get_multiplayer().multiplayer_peer.close()\nreturn true'});
+ const lost=await mp({wait_ms:300,interval_ms:60});
+ check('socket disconnect distinguished from wrong state',!lost.passed&&lost.errors.some(e=>e.instance==='bob'&&e.code==='NOT_CONNECTED'));
+ await stop('bob');await mp({},'BRIDGE_UNREACHABLE');
+ await stop('alice');await stop('server');
+ const file=path.join(out,'network-session.json');
+ const receipt=await qa('session',{players,targets,authority:'server'},undefined,{report_path:file});
+ r.session=receipt;
+ check('owned session starts, verifies and tears down',receipt.passed&&receipt.cleanup.length===3&&receipt.cleanup.every(q=>q.stopped&&!q.forced&&!alive(q.pid))&&offline());
+ check('report includes graph history and cleanup',JSON.parse(fs.readFileSync(file)).history.length>=2);
+ const missing=await qa('session',{players:[players[0],{instance:'bob'}],wait_ms:250,stable:1});
+ check('failed session also tears down',!missing.passed&&missing.cleanup.length===2&&offline());
+ const timed=qa('session',{players:[players[0],{instance:'bob'}],wait_ms:30000,stable:1},'TIMEOUT',{timeout:3500});
+ const first=await until(()=>endpoint({project_path:project,instance:'server'},'runtime'));
+ await timed;
+ await until(()=>offline()&&!alive(first.pid));
+ check('deadline releases owned processes even after caller returns',true);
+ r.ok=true;
+}catch(e){r.error=e.stack;r.details=e.details;r.project=project;process.exitCode=1}
+finally{await stopOwned(project,owned);await client.close();report('multiplayer',r);if(r.ok)removeFixture(project);console.log(JSON.stringify({...r,initial:undefined,replicated:undefined,session:undefined}))}

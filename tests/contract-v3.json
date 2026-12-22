@@ -1,0 +1,1933 @@
+{
+  "version": 1,
+  "pipeline": "3.0.0",
+  "cli": {
+    "runtime.step_until": "!condition !frames kind instance",
+    "runtime.profile": "frames hitch_ms limit samples watch report_path instance",
+    "runtime.profile_start": "frames hitch_ms watch instance",
+    "runtime.profile_mark": "!name instance",
+    "runtime.profile_stop": "limit samples report_path instance",
+    "runtime.profile_status": "instance",
+    "runtime.wait": "!condition wait_ms instance",
+    "runtime.assert": "!condition instance",
+    "runtime.seed": "!seed instance",
+    "runtime.snapshot": "!name targets instance",
+    "runtime.restore": "!name reseed resume instance",
+    "runtime.snapshots": "instance",
+    "runtime.drop_snapshot": "!name instance",
+    "runtime.record_start": "injected_only instance",
+    "runtime.record_stop": "tape_path instance",
+    "runtime.record_status": "instance",
+    "runtime.replay": "tape tape_path reseed resume instance",
+    "runtime.compare": "!reference !actual diff_path tolerance max_diff_ratio ignore_rects instance",
+    "editor.compare": "!reference !actual diff_path tolerance max_diff_ratio ignore_rects",
+    "runtime.test": "steps file report_path instance",
+    "project.catalog": "options report_path",
+    "project.extensions": "options report_path",
+    "project.bridge": "options report_path",
+    "project.import": "options report_path",
+    "project.debug_alias": "options report_path",
+    "project.engines": "options report_path",
+    "project.discover": "options report_path",
+    "project.analyze": "options report_path",
+    "project.api": "options report_path",
+    "project.recipes": "options report_path",
+    "project.recipe": "options report_path",
+    "project.mesh_library": "options report_path",
+    "project.visual_shader": "options report_path",
+    "project.engine_batch": "options report_path",
+    "project.uid_batch": "options report_path",
+    "project.index": "options report_path",
+    "project.impact": "options report_path",
+    "project.search": "options report_path",
+    "project.inspect": "options report_path",
+    "project.audit": "options report_path",
+    "project.uid": "options report_path",
+    "project.batch": "options report_path",
+    "project.history": "options report_path",
+    "project.recover": "options report_path",
+    "project.rollback": "options report_path",
+    "project.addons": "options report_path",
+    "project.addon": "options report_path",
+    "world.navigation": "options report_path instance",
+    "world.inspect": "options report_path instance",
+    "world.map": "options report_path instance",
+    "world.route": "options report_path instance",
+    "world.scan": "options report_path instance",
+    "world.overlap": "options report_path instance",
+    "world.support": "options report_path instance",
+    "world.survey": "options report_path instance",
+    "world.asset": "options report_path instance",
+    "review.shader": "options report_path instance",
+    "review.materials": "options report_path instance",
+    "review.clip": "options report_path instance",
+    "review.render": "options report_path instance",
+    "review.functions": "options report_path instance",
+    "review.views": "options report_path instance",
+    "review.compare": "options report_path instance",
+    "workshop.state": "options report_path",
+    "workshop.paint": "options report_path",
+    "workshop.animation": "options report_path",
+    "workshop.batch": "options report_path",
+    "workshop.dialogs": "options report_path",
+    "workshop.respond": "options report_path",
+    "workshop.settings": "options report_path",
+    "workshop.shortcuts": "options report_path",
+    "workshop.plugin": "options report_path",
+    "workshop.select": "options report_path",
+    "workshop.invoke": "options report_path",
+    "workshop.script": "options report_path",
+    "workshop.code": "options report_path",
+    "workshop.recipe": "options report_path",
+    "workshop.instance": "options report_path",
+    "workshop.install_asset": "options report_path",
+    "blender.status": "options report_path",
+    "blender.inspect": "options report_path",
+    "blender.export": "options report_path",
+    "blender.roundtrip": "options report_path",
+    "blender.validate": "options report_path",
+    "blender.send": "options report_path",
+    "blender.receive": "options report_path",
+    "blender.job": "options report_path",
+    "build.doctor": "options report_path",
+    "build.presets": "options report_path",
+    "build.patch": "options report_path",
+    "build.export": "options report_path",
+    "build.apk": "options report_path",
+    "build.devices": "options report_path",
+    "build.deploy": "options report_path",
+    "build.manifest": "options report_path",
+    "build.verify": "options report_path",
+    "qa.tests": "options report_path instance",
+    "qa.explore": "options report_path instance",
+    "qa.replay": "options report_path instance",
+    "qa.bug": "options report_path instance",
+    "qa.test": "options report_path instance",
+    "qa.repair": "options report_path instance",
+    "install": "with_runtime_autoload",
+    "uninstall": "",
+    "doctor": "",
+    "status": "until_ready role instance",
+    "script.check": "!file",
+    "script.import": "read_only",
+    "editor.launch": "lsp_port dap_port debug_port wait read_only language",
+    "editor.status": "",
+    "editor.set_auto_tick": "!enabled",
+    "editor.reload_fs": "",
+    "editor.open_scene": "!path",
+    "editor.save_scene": "",
+    "editor.play": "scene",
+    "editor.stop": "",
+    "editor.undo": "",
+    "editor.redo": "",
+    "editor.camera": "!action pos look_at rot",
+    "editor.capture": "view output_path max_resolution",
+    "editor.logs": "limit",
+    "editor.eval": "code file",
+    "editor.run_script": "!file entry args expected",
+    "editor.quit": "",
+    "scene.tree": "max_depth include_transforms",
+    "node.get": "!path",
+    "node.create": "!parent !type !name props",
+    "node.delete": "!path",
+    "node.reparent": "!path !new_parent",
+    "node.set_prop": "!path !prop !value",
+    "signal.list": "!path",
+    "signal.connect": "!source !signal !target !method",
+    "signal.disconnect": "!source !signal !target !method",
+    "resource.list": "dir ext",
+    "runtime.launch": "scene debug_collisions debug_navigation wait instance headless seed start_paused max_fps remote_debug_port language",
+    "runtime.status": "instance",
+    "runtime.instances": "",
+    "runtime.stop": "instance all",
+    "runtime.tree": "root max_depth include_transforms instance",
+    "runtime.get_prop": "!path !prop instance",
+    "runtime.set_prop": "!path !prop !value instance",
+    "runtime.call": "!path !method args instance",
+    "runtime.eval": "code file instance",
+    "runtime.reload_script": "!file keep_state instance",
+    "runtime.input": "action key mode duration_ms mouse x y button direction sequence instance",
+    "runtime.ui_tree": "only_visible instance",
+    "runtime.ui_click": "path name text instance",
+    "runtime.pause": "!enabled instance",
+    "runtime.timescale": "!scale instance",
+    "runtime.step": "!frames kind instance",
+    "runtime.capture": "output_path max_resolution camera pos look_at fov settle_frames instance",
+    "runtime.watch_signal": "!path !signal !name instance",
+    "runtime.unwatch_signal": "!name instance",
+    "runtime.events": "name after limit instance",
+    "runtime.contacts": "!path instance",
+    "runtime.raycast": "!from !to path areas collision_mask instance",
+    "runtime.perf": "instance",
+    "runtime.logs": "limit instance",
+    "lsp.ping": "port language",
+    "lsp.symbols": "!file port language",
+    "lsp.build": "no_restore csproj language",
+    "lsp.shutdown": "language",
+    "debug.launch": "file lines wait headless scene language",
+    "debug.attach": "!pid instance file lines wait language",
+    "debug.disconnect": "language",
+    "debug.pause": "thread_id language",
+    "debug.output": "limit language",
+    "debug.threads": "language",
+    "lsp.definition": "!file !line !character port language",
+    "lsp.references": "!file !line !character port language",
+    "lsp.hover": "!file !line !character port language",
+    "lsp.signature": "!file !line !character port language",
+    "lsp.completion": "!file !line !character limit port language",
+    "lsp.rename": "!file !line !character !new_name apply port language",
+    "lsp.diagnostics": "!file port language",
+    "debug.probe": "port language",
+    "debug.breakpoints": "!file !lines port language",
+    "debug.continue": "port language",
+    "debug.step": "!mode port language",
+    "debug.stack": "port language",
+    "debug.vars": "port language",
+    "debug.eval": "!expr port language"
+  },
+  "tools": [
+    {
+      "name": "godot_doctor",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "doctor"
+      }
+    },
+    {
+      "name": "godot_script_check",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "script.check"
+      }
+    },
+    {
+      "name": "godot_editor_launch_or_status",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "lsp_port": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dap_port": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "debug_port": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "wait": {
+            "type": "boolean"
+          },
+          "read_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "gdscript",
+              "csharp"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "look_at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rot": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "status",
+              "open_scene",
+              "set_auto_tick",
+              "reload_fs",
+              "play",
+              "stop",
+              "logs",
+              "camera",
+              "quit"
+            ],
+            "default": "status"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "launch": "editor.launch",
+        "status": "editor.status",
+        "open_scene": "editor.open_scene",
+        "set_auto_tick": "editor.set_auto_tick",
+        "reload_fs": "editor.reload_fs",
+        "play": "editor.play",
+        "stop": "editor.stop",
+        "logs": "editor.logs",
+        "camera": "editor.camera",
+        "quit": "editor.quit"
+      }
+    },
+    {
+      "name": "godot_editor_scene_tree",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "include_transforms": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "scene.tree"
+      }
+    },
+    {
+      "name": "godot_editor_mutate_node",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "path": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "props": {
+            "type": "object"
+          },
+          "new_parent": {
+            "type": "string"
+          },
+          "prop": {
+            "type": "string"
+          },
+          "value": {
+            "description": "JSON value. Godot compound types use {type,args}."
+          },
+          "source": {
+            "type": "string"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "ext": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "get",
+              "create",
+              "delete",
+              "reparent",
+              "set_prop",
+              "signal_list",
+              "signal_connect",
+              "signal_disconnect",
+              "resources",
+              "undo",
+              "redo",
+              "save"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "get": "node.get",
+        "create": "node.create",
+        "delete": "node.delete",
+        "reparent": "node.reparent",
+        "set_prop": "node.set_prop",
+        "signal_list": "signal.list",
+        "signal_connect": "signal.connect",
+        "signal_disconnect": "signal.disconnect",
+        "resources": "resource.list",
+        "undo": "editor.undo",
+        "redo": "editor.redo",
+        "save": "editor.save_scene"
+      }
+    },
+    {
+      "name": "godot_editor_capture",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "view": {
+            "type": "string",
+            "enum": [
+              "2d",
+              "3d"
+            ]
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "max_resolution": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reference": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "diff_path": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_diff_ratio": {
+            "type": "number"
+          },
+          "ignore_rects": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "capture",
+              "compare"
+            ],
+            "default": "capture"
+          },
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rot": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "look_at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "embed_image": {
+            "type": "boolean",
+            "default": true,
+            "description": "Return the resulting PNG inline, up to 4 MiB."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "capture": "editor.capture",
+        "compare": "editor.compare"
+      }
+    },
+    {
+      "name": "godot_editor_eval",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "code": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "editor.eval"
+      }
+    },
+    {
+      "name": "godot_runtime_launch",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "scene": {
+            "type": "string"
+          },
+          "debug_collisions": {
+            "type": "boolean"
+          },
+          "debug_navigation": {
+            "type": "boolean"
+          },
+          "wait": {
+            "type": "boolean"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "headless": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "start_paused": {
+            "type": "boolean"
+          },
+          "max_fps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "remote_debug_port": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "gdscript",
+              "csharp"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "runtime.launch"
+      }
+    },
+    {
+      "name": "godot_runtime_stop",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "instance": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "runtime.stop"
+      }
+    },
+    {
+      "name": "godot_runtime_inspect",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "instance": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "max_depth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "include_transforms": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3,
+            "description": "World-space [x,y] or [x,y,z] ray endpoint"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3,
+            "description": "World-space [x,y] or [x,y,z] ray endpoint"
+          },
+          "path": {
+            "type": "string"
+          },
+          "areas": {
+            "type": "boolean"
+          },
+          "collision_mask": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "prop": {
+            "type": "string"
+          },
+          "value": {
+            "description": "JSON value. Godot compound types use {type,args}."
+          },
+          "method": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {}
+          },
+          "file": {
+            "type": "string"
+          },
+          "keep_state": {
+            "type": "boolean",
+            "default": true
+          },
+          "signal": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "after": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hitch_ms": {
+            "type": "number"
+          },
+          "samples": {
+            "type": "boolean"
+          },
+          "watch": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Profiler watches, up to 12 {path,prop} pairs."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "props"
+              ]
+            }
+          },
+          "reseed": {
+            "type": "boolean"
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "condition": {
+            "type": "object",
+            "description": "{path, prop, component?, op:eq|ne|lt|lte|gt|gte|contains, value, tolerance?}, {path, op:exists|missing}, {metric, op, value}, or {all:[...]} / {any:[...]}."
+          },
+          "wait_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Ordered runtime test steps {op, ...arguments} scoped to a single instance."
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "status",
+              "instances",
+              "tree",
+              "raycast",
+              "contacts",
+              "get_prop",
+              "set_prop",
+              "call",
+              "reload_script",
+              "watch_signal",
+              "unwatch_signal",
+              "events",
+              "perf",
+              "profile",
+              "profile_start",
+              "profile_status",
+              "profile_mark",
+              "profile_stop",
+              "logs",
+              "snapshot",
+              "restore",
+              "snapshots",
+              "drop_snapshot",
+              "wait",
+              "assert",
+              "test"
+            ],
+            "default": "status"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "status": "runtime.status",
+        "instances": "runtime.instances",
+        "tree": "runtime.tree",
+        "raycast": "runtime.raycast",
+        "contacts": "runtime.contacts",
+        "get_prop": "runtime.get_prop",
+        "set_prop": "runtime.set_prop",
+        "call": "runtime.call",
+        "reload_script": "runtime.reload_script",
+        "watch_signal": "runtime.watch_signal",
+        "unwatch_signal": "runtime.unwatch_signal",
+        "events": "runtime.events",
+        "perf": "runtime.perf",
+        "profile": "runtime.profile",
+        "profile_start": "runtime.profile_start",
+        "profile_status": "runtime.profile_status",
+        "profile_mark": "runtime.profile_mark",
+        "profile_stop": "runtime.profile_stop",
+        "logs": "runtime.logs",
+        "snapshot": "runtime.snapshot",
+        "restore": "runtime.restore",
+        "snapshots": "runtime.snapshots",
+        "drop_snapshot": "runtime.drop_snapshot",
+        "wait": "runtime.wait",
+        "assert": "runtime.assert",
+        "test": "runtime.test"
+      }
+    },
+    {
+      "name": "godot_runtime_input",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "action": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mouse": {
+            "type": "string",
+            "enum": [
+              "click",
+              "wheel",
+              "move"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "button": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "middle"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "sequence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "injected_only": {
+            "type": "boolean"
+          },
+          "tape_path": {
+            "type": "string"
+          },
+          "tape": {
+            "type": "object",
+            "description": "v1 input tape from record_stop. Alternatively pass tape_path."
+          },
+          "reseed": {
+            "type": "boolean"
+          },
+          "resume": {
+            "type": "boolean"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "input",
+              "record_start",
+              "record_stop",
+              "record_status",
+              "replay"
+            ],
+            "default": "input"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "input": "runtime.input",
+        "record_start": "runtime.record_start",
+        "record_stop": "runtime.record_stop",
+        "record_status": "runtime.record_status",
+        "replay": "runtime.replay"
+      }
+    },
+    {
+      "name": "godot_runtime_ui",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "only_visible": {
+            "type": "boolean"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "ui_tree",
+              "ui_click"
+            ],
+            "default": "ui_tree"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "ui_tree": "runtime.ui_tree",
+        "ui_click": "runtime.ui_click"
+      }
+    },
+    {
+      "name": "godot_runtime_time",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "frames": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "process",
+              "physics"
+            ]
+          },
+          "condition": {
+            "type": "object",
+            "description": "{path, prop, component?, op:eq|ne|lt|lte|gt|gte|contains, value, tolerance?}, {path, op:exists|missing}, {metric, op, value}, or {all:[...]} / {any:[...]}."
+          },
+          "scale": {
+            "type": "number"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "step",
+              "step_until",
+              "timescale",
+              "seed"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "pause": "runtime.pause",
+        "step": "runtime.step",
+        "step_until": "runtime.step_until",
+        "timescale": "runtime.timescale",
+        "seed": "runtime.seed"
+      }
+    },
+    {
+      "name": "godot_runtime_capture",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "max_resolution": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "camera": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "look_at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "fov": {
+            "type": "number"
+          },
+          "settle_frames": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instance": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "diff_path": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_diff_ratio": {
+            "type": "number"
+          },
+          "ignore_rects": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "capture",
+              "compare"
+            ],
+            "default": "capture"
+          },
+          "embed_image": {
+            "type": "boolean",
+            "default": true,
+            "description": "Return the resulting PNG inline, up to 4 MiB."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "capture": "runtime.capture",
+        "compare": "runtime.compare"
+      }
+    },
+    {
+      "name": "godot_runtime_eval",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "code": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "routes": {
+        "": "runtime.eval"
+      }
+    },
+    {
+      "name": "godot_lsp_dap",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "gdscript",
+              "csharp"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "character": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_name": {
+            "type": "string"
+          },
+          "apply": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "no_restore": {
+            "type": "boolean"
+          },
+          "csproj": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "mode": {
+            "type": "string"
+          },
+          "expr": {
+            "type": "string"
+          },
+          "wait": {
+            "type": "boolean"
+          },
+          "headless": {
+            "type": "boolean"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "pid": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "instance": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "ping",
+              "symbols",
+              "diagnostics",
+              "definition",
+              "references",
+              "rename",
+              "hover",
+              "completion",
+              "signature",
+              "build",
+              "shutdown",
+              "probe",
+              "breakpoints",
+              "continue",
+              "step",
+              "stack",
+              "vars",
+              "eval",
+              "launch",
+              "attach",
+              "disconnect",
+              "pause",
+              "threads",
+              "output"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "ping": "lsp.ping",
+        "symbols": "lsp.symbols",
+        "diagnostics": "lsp.diagnostics",
+        "definition": "lsp.definition",
+        "references": "lsp.references",
+        "rename": "lsp.rename",
+        "hover": "lsp.hover",
+        "completion": "lsp.completion",
+        "signature": "lsp.signature",
+        "build": "lsp.build",
+        "shutdown": "lsp.shutdown",
+        "probe": "debug.probe",
+        "breakpoints": "debug.breakpoints",
+        "continue": "debug.continue",
+        "step": "debug.step",
+        "stack": "debug.stack",
+        "vars": "debug.vars",
+        "eval": "debug.eval",
+        "launch": "debug.launch",
+        "attach": "debug.attach",
+        "disconnect": "debug.disconnect",
+        "pause": "debug.pause",
+        "threads": "debug.threads",
+        "output": "debug.output"
+      }
+    },
+    {
+      "name": "godot_project",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "extensions",
+              "bridge",
+              "import",
+              "debug_alias",
+              "engines",
+              "discover",
+              "analyze",
+              "api",
+              "recipes",
+              "recipe",
+              "mesh_library",
+              "visual_shader",
+              "engine_batch",
+              "uid_batch",
+              "index",
+              "impact",
+              "search",
+              "inspect",
+              "audit",
+              "uid",
+              "batch",
+              "history",
+              "recover",
+              "rollback",
+              "addons",
+              "addon"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "catalog": "project.catalog",
+        "extensions": "project.extensions",
+        "bridge": "project.bridge",
+        "import": "project.import",
+        "debug_alias": "project.debug_alias",
+        "engines": "project.engines",
+        "discover": "project.discover",
+        "analyze": "project.analyze",
+        "api": "project.api",
+        "recipes": "project.recipes",
+        "recipe": "project.recipe",
+        "mesh_library": "project.mesh_library",
+        "visual_shader": "project.visual_shader",
+        "engine_batch": "project.engine_batch",
+        "uid_batch": "project.uid_batch",
+        "index": "project.index",
+        "impact": "project.impact",
+        "search": "project.search",
+        "inspect": "project.inspect",
+        "audit": "project.audit",
+        "uid": "project.uid",
+        "batch": "project.batch",
+        "history": "project.history",
+        "recover": "project.recover",
+        "rollback": "project.rollback",
+        "addons": "project.addons",
+        "addon": "project.addon"
+      }
+    },
+    {
+      "name": "godot_world",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "navigation",
+              "inspect",
+              "map",
+              "route",
+              "scan",
+              "overlap",
+              "support",
+              "survey",
+              "asset"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "navigation": "world.navigation",
+        "inspect": "world.inspect",
+        "map": "world.map",
+        "route": "world.route",
+        "scan": "world.scan",
+        "overlap": "world.overlap",
+        "support": "world.support",
+        "survey": "world.survey",
+        "asset": "world.asset"
+      }
+    },
+    {
+      "name": "godot_review",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "shader",
+              "materials",
+              "clip",
+              "render",
+              "functions",
+              "views",
+              "compare"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "shader": "review.shader",
+        "materials": "review.materials",
+        "clip": "review.clip",
+        "render": "review.render",
+        "functions": "review.functions",
+        "views": "review.views",
+        "compare": "review.compare"
+      }
+    },
+    {
+      "name": "godot_workshop",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "state",
+              "paint",
+              "animation",
+              "batch",
+              "dialogs",
+              "respond",
+              "settings",
+              "shortcuts",
+              "plugin",
+              "select",
+              "invoke",
+              "script",
+              "code",
+              "recipe",
+              "instance",
+              "install_asset"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "state": "workshop.state",
+        "paint": "workshop.paint",
+        "animation": "workshop.animation",
+        "batch": "workshop.batch",
+        "dialogs": "workshop.dialogs",
+        "respond": "workshop.respond",
+        "settings": "workshop.settings",
+        "shortcuts": "workshop.shortcuts",
+        "plugin": "workshop.plugin",
+        "select": "workshop.select",
+        "invoke": "workshop.invoke",
+        "script": "workshop.script",
+        "code": "workshop.code",
+        "recipe": "workshop.recipe",
+        "instance": "workshop.instance",
+        "install_asset": "workshop.install_asset"
+      }
+    },
+    {
+      "name": "godot_blender",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "status",
+              "inspect",
+              "export",
+              "roundtrip",
+              "validate",
+              "send",
+              "receive",
+              "job"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "status": "blender.status",
+        "inspect": "blender.inspect",
+        "export": "blender.export",
+        "roundtrip": "blender.roundtrip",
+        "validate": "blender.validate",
+        "send": "blender.send",
+        "receive": "blender.receive",
+        "job": "blender.job"
+      }
+    },
+    {
+      "name": "godot_build",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "doctor",
+              "presets",
+              "patch",
+              "export",
+              "apk",
+              "devices",
+              "deploy",
+              "manifest",
+              "verify"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "doctor": "build.doctor",
+        "presets": "build.presets",
+        "patch": "build.patch",
+        "export": "build.export",
+        "apk": "build.apk",
+        "devices": "build.devices",
+        "deploy": "build.deploy",
+        "manifest": "build.manifest",
+        "verify": "build.verify"
+      }
+    },
+    {
+      "name": "godot_qa",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string"
+          },
+          "godot": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Optional per-bridge key for safe retries of the same RPC. Not for launch, stop, doctor or debug."
+          },
+          "options": {
+            "type": "object",
+            "description": "Operation fields. See godot_project op=catalog, options={group:tool name without godot_}."
+          },
+          "report_path": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "tests",
+              "explore",
+              "replay",
+              "bug",
+              "test",
+              "repair"
+            ]
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      },
+      "routes": {
+        "tests": "qa.tests",
+        "explore": "qa.explore",
+        "replay": "qa.replay",
+        "bug": "qa.bug",
+        "test": "qa.test",
+        "repair": "qa.repair"
+      }
+    }
+  ]
+}

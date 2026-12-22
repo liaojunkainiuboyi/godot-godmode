@@ -1,0 +1,33 @@
+{
+  "name": "godot-godmode",
+  "version": "3.1.0",
+  "description": "The final boss of Godot MCPs: native Go host, zero npm deps, 202 engine ops in 23 tools (or 2 tools / 275 tokens), 50x multi-instance Playwright-grade playtesting, live hot-reload, GDScript/C# breakpoints & live Blender roundtrip.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "godot-pipeline": "./bin/godot-pipeline.mjs",
+    "godot-pipeline-mcp": "./bin/godot-pipeline-mcp.mjs"
+  },
+  "keywords": [
+    "godot",
+    "godot4",
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "game-dev",
+    "gdscript",
+    "csharp",
+    "playwright",
+    "blender",
+    "dap",
+    "lsp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liaojunkainiuboyi/godot-godmode.git"
+  },
+  "dependencies": {}
+}

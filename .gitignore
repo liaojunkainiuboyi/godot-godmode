@@ -1,0 +1,17 @@
+# Local test artifacts & generated outputs
+tests/out/
+*.log
+*.tmp
+
+# Local machine configuration & compiled native host binaries
+managed.local.json
+studio.local.json
+godot-pipeline-host.exe
+godot-pipeline-host
+native/godot-pipeline-host*
+
+# Godot & OS files
+.godot/
+node_modules/
+.DS_Store
+Thumbs.db
