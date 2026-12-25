@@ -42,13 +42,15 @@ async function http(){
   const init=await post('initialize',{protocolVersion:'2025-11-25',clientInfo:{name:'search',version:'1'},capabilities:{}});
   headers['mcp-session-id']=init.headers.get('mcp-session-id');headers['mcp-protocol-version']='2025-11-25';
   const call=async(name,args)=>(await post('tools/call',{name,arguments:args})).json();
+  const welcome=(await init.json()).result;
+  check('Compact HTTP instructions and guides',welcome.instructions.includes('godot_find')&&welcome.capabilities.resources);
   const spec=(await (await post('tools/list')).json()).result.tools;
   const out=await call('godot_dispatch',{route:'project.index',args:{}});
   const menu=(await call('godot_dispatch',{route:'project.catalog',args:{options:{query:'blender.send',schema:true}}})).result.structuredContent;
   check('Read-only HTTP catalog is profile-scoped',menu.profile==='read'&&menu.available===r.profiles.read&&!menu.items.some(x=>x.route==='blender.send'));
   const browser=(await call('godot_find',{query:'',limit:1})).result.structuredContent;
   const grouped=(await call('godot_dispatch',{route:'project.catalog',args:{}})).result.structuredContent.options;
-  check('HTTP route index and group view agree with read-only scope',browser.search_revision===3&&
+  check('HTTP route index and group view agree with read-only scope',browser.search_revision===4&&
    browser.route_index.length===r.profiles.read&&browser.route_index.includes('runtime.perf')&&
    !browser.route_index.includes('project.batch')&&!!grouped.project.inspect&&!grouped.project.batch&&!grouped.blender);
   check('Read-only HTTP search and invocation',init.ok&&spec.length===2&&spec.every(t=>t.annotations.readOnlyHint)&&out.result.structuredContent.ok);
@@ -206,7 +208,7 @@ try{
   const all=await catalog('',{schema:false,limit:1});
   const index=(await tool('godot_find',{query:'',limit:1},c,true)).structuredContent;
   assert.deepEqual(index.route_index,all.route_index);
-  check('Full and compact discovery expose the same compact index',all.search_revision===3&&
+  check('Full and compact discovery expose the same compact index',all.search_revision===4&&
     all.items.length===1&&all.route_index.length===r.profiles.full&&all.has_more&&all.next_offset===1);
   for(const query of ['创建一个节点','保存当前场景','哪个脚本最耗时','查看FPS','热更新','pathfinding','screeenshot','zzqvx321zz']){
     const standard=await catalog(query,{limit:3}),compactPage=await find(query,{schema:true,limit:3});
@@ -266,6 +268,7 @@ try{
  const launch=await dispatch('runtime.launch',{instance:id,wait:true,headless:true,start_paused:true,timeout:45000});
  if(launch.pid&&!launch.reused)owned.set(id,launch.pid);
  check('Real launch via dispatched route',launch.ok&&launch.ready&&launch.paused);
+ check('R4 suggests checks after launch',launch.recommended_next?.includes('runtime.status'));
  const read={instance:id,path:'/root/Main',prop:'value'};
  check('Read the intended live instance',(await dispatch('runtime.get_prop',read)).value===812);
  check('Modern stateless call uses the same scoped route',(await dispatch('runtime.get_prop',read,true)).value===812);

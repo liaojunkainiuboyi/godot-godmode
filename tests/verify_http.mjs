@@ -31,7 +31,14 @@ try{
    const res=await post('initialize',init);
    headers['mcp-session-id']=res.headers.get('mcp-session-id');
    headers['mcp-protocol-version']=init.protocolVersion;
-   proof('handshake '+profile,res.ok&&headers['mcp-session-id']?.length>=40&&(await res.json()).result.protocolVersion===init.protocolVersion);
+   const welcome=(await res.json()).result;
+   proof('handshake '+profile,res.ok&&headers['mcp-session-id']?.length>=40&&welcome.protocolVersion===init.protocolVersion);
+   proof('R4 HTTP instructions '+profile,welcome.instructions.includes('godot_project')&&welcome.capabilities.resources);
+   const chapters=(await (await post('resources/list')).json()).result.resources;
+   const help=async uri=>(await post('resources/read',{uri})).json();
+   const guide=(await help('godot://guide/capabilities')).result.contents[0].text;
+   proof('R4 scoped HTTP guide '+profile,chapters.length>0&&guide.includes('runtime.status')&&!guide.includes('runtime.set_prop'));
+   proof('R4 rejects unrelated resources '+profile,(await help('file:///unknown')).error.code===-32602);
    proof('notification '+profile,(await post('',{},{},JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'}))).status===202);
    const call=async(op,args={},tool='project')=>(await post('tools/call',{name:'godot_'+tool,arguments:{op,...args}})).json();
    const specs=(await (await post('tools/list')).json()).result.tools;

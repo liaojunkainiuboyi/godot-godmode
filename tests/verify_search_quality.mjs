@@ -138,7 +138,7 @@ function engine(profile,compact,inventory,tools,all){
    if(!baseline)assert(Array.isArray(item.matched_terms)&&item.matched_terms.every(t=>typeof t==='string'),msg+' matched_terms');
   }
   if(baseline)return;
-  assert.equal(result.search_revision,3,msg);
+  assert.equal(result.search_revision,4,msg);
   assert(['exact','high','medium','low','none','browse'].includes(result.confidence),msg+' confidence');
   assert.equal(typeof result.fallback_used,'boolean',msg+' fallback_used');
   assert.equal(result.has_more,next!==null,msg+' has_more');
@@ -268,7 +268,7 @@ async function run(r){
  }
  const ctx=engines.full;
  const probe=ctx.find({query:'',limit:1});
- assert.equal(probe.search_revision??1,baseline?1:3,'Use --baseline only with the original search implementation');
+ assert.equal(probe.search_revision??1,baseline?1:4,'Use --baseline only with the original search implementation');
  r.search_revision=probe.search_revision??1;
  const timings=[];
  const rows=measure(corpus,ctx,timings);

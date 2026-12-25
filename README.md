@@ -9,7 +9,7 @@
 ![Godot 4.4-4.8](https://img.shields.io/badge/Godot-4.4--4.8-478CBF?style=for-the-badge)
 ![Zero npm deps](https://img.shields.io/badge/npm_deps-ZERO-brightgreen?style=for-the-badge)
 ![Native Go Host](https://img.shields.io/badge/Host-Native_Go_0ms_Cache-00ADD8?style=for-the-badge)
-![Ops](https://img.shields.io/badge/202_Ops-23_Tools_or_2--Tool_275_Tokens-FF4500?style=for-the-badge)
+![Ops](https://img.shields.io/badge/202_Ops-23_Tools_or_2--Tool_Search-FF4500?style=for-the-badge)
 ![Benchmarks](https://img.shields.io/badge/Benchmarks-Host_5x--46x_%C2%B7_Live_Read_19.7x-E11D48?style=for-the-badge)
 ![Suites](https://img.shields.io/badge/Verified-50_Suites_%2F_1,011_Checks-success?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
@@ -23,7 +23,7 @@
 | Capability / 能力维度 | **GODOT GODMODE (`3.1.0`)** | Typical Godot MCPs / 市面常见 Godot MCP |
 | :--- | :--- | :--- |
 | **Dependencies / 依赖** | **Zero npm dependencies** (Pure Node.js 22+ ESM + optional Go native host) | Heavy `node_modules` / fragile version locks |
-| **Context Footprint / 上下文消耗** | **23 tools / 202 ops** — OR flip `GP_DISCOVERY=search` to **2 tools (~275 tokens, 96% smaller)** | 150–386 fragmented tools burning context window |
+| **Context Footprint / 上下文消耗** | **23 tools / 202 ops** — OR flip `GP_DISCOVERY=search` to **2 tools** | 150–386 fragmented tools burning context window |
 | **Speed / 响应速度** | Go host: **~75ms cold init**, **0ms cached `tools/list`**, **~86ms offline 1,300+ node `.tscn` expansion** | Launches slow headless subprocess per call |
 | **Multi-Instance / 多开并发** | **Up to 50 concurrent runtime instances** (`--instance p1..p50`, isolated ports `7950-7999`, `stop --all`) | Single instance only |
 | **Playtesting / 自动试玩** | Zero-footprint launcher, **physics-tick stepping (`step_until`)**, input record/replay, 3D navmesh + capsule sweep, raycast/contacts, semantic UI clicks, state snapshots & pixel-diff regression | Basic launch + screenshot at best |
@@ -160,6 +160,8 @@ cd native && go build -trimpath -ldflags="-s -w" -o ../godot-pipeline-host . && 
       "command": "node",
       "args": ["/absolute/path/to/godot-godmode/bin/godot-pipeline-mcp.mjs"],
       "env": {
+        "GP_GUIDANCE": "compact",
+        "GP_DIRECTORY": "adaptive",
         "GODOT_BIN": "/absolute/path/to/godot"
       }
     }
@@ -168,7 +170,7 @@ cd native && go build -trimpath -ldflags="-s -w" -o ../godot-pipeline-host . && 
 ```
 *(Or replace `"command"` with `"/absolute/path/to/godot-godmode/godot-pipeline-host"` and `"args": []` if you built the native Go host!)*
 
-### Ultra-Compact Search Mode (**2 Tools / ~275 Tokens — Save 96% Context!**)
+### Compact Search Mode (2 tools)
 ```json
 {
   "mcpServers": {
@@ -177,6 +179,7 @@ cd native && go build -trimpath -ldflags="-s -w" -o ../godot-pipeline-host . && 
       "args": ["/absolute/path/to/godot-godmode/bin/godot-pipeline-mcp.mjs"],
       "env": {
         "GP_DISCOVERY": "search",
+        "GP_DIRECTORY": "adaptive",
         "GODOT_BIN": "/absolute/path/to/godot"
       }
     }
@@ -187,7 +190,29 @@ In search mode, your AI sees only:
 - `godot_find` — bilingual (EN/ZH) semantic lookup across all 202 operations + live schema inspection
 - `godot_dispatch` — executes any authorized exact route
 
-### Search R3 / 自动补查与双语目录
+### R4 guidance / 自动操作指导
+
+The server sends short setup instructions during connection. Clients can use the hints below without installing a skill or reading a manual. Suggestions respect the active profile and tool selection. They never trigger another action, retry a write or grant access.
+
+| When | Field | What the client receives |
+|---|---|---|
+| Connect | `instructions` | Mode-specific entry point and verification advice |
+| Find a supported task | `workflow` | Up to four ordered checks for issues such as clipping, frame hitches or failed exports |
+| Request an exact route with `schema:true` | `items[0].guide` | Preconditions and what to verify for each of 202 built-in operations |
+| Finish a key action | `recommended_next` | Relevant checks, such as inspecting the game after launch |
+| Encounter a known execution error | `recovery.steps`, `recovery.check` | Diagnostics to try before retrying |
+
+R4 在连接、查找任务、精确查参和关键操作后自动提供简短提示。搜索“游戏为什么这么卡”可得到 `runtime.perf → runtime.profile → review.memory`。先检查现场再决定是否执行建议。即使没有安装 Skill，也能使用这些字段。
+
+The full profile exposes 12 bilingual chapters via MCP Resources. List resources and read `godot://guide/quickstart`, `godot://guide/examples` or `godot://guide/capabilities` as needed. Other chapters cover editing, runtime, debugging, testing, physics, performance, Blender, builds and troubleshooting. Restricted profiles only expose applicable chapters and routes.
+
+- `GP_GUIDANCE=compact` is the default. Set it to `off` to suppress automatic guidance. Guides remain available on demand.
+- `GP_DIRECTORY=adaptive` is optional. In one session, the first weak search includes the directory. Later weak matches with candidates return `directory_ref` instead. Reuse its options to fetch the full table. Empty results keep the directory. Explicit `directory:true` or `false` takes priority. Stateless requests do not share this state.
+- 需要节省上下文时可开启 `GP_DIRECTORY=adaptive`。首次弱匹配、最终无候选和显式请求仍可获得完整双语目录。切换工具组或重连后自动重置。工具列表和回复的实际 Token 消耗取决于模型和客户端。
+
+In a local test with the o200k_base tokenizer, the full tools array took 6,183 tokens and compact mode took 247. The connection instructions added 78 and 74 tokens respectively. For the example below, repeating the weak query in an adaptive full-mode session reduced the text payload from 6,556 to 965 tokens. These counts exclude transport wrappers and client-specific formatting.
+
+### Search recovery / 自动补查与双语目录
 
 On the current source branch, send a symptom to **godot_project** in full mode. Include your own project path.
 
@@ -195,13 +220,13 @@ On the current source branch, send a symptom to **godot_project** in full mode. 
 {"project_path":"/path/to/game","op":"catalog","options":{"query":"椅子腿没挨着地板","limit":1}}
 ```
 
-In compact mode, pass the inner options directly to **godot_find**. For this example the first pass finds nothing. The server retries in the same request and suggests **world.support**. Inspect **recovery** for the first-pass count and retry outcome. Weak results include a bilingual **directory** on page one. **scope** reports profile and toolset limits. Search never executes a suggested operation.
+In compact mode, pass the inner options directly to **godot_find**. For this example the first pass finds nothing. The server retries in the same request and suggests **world.support**. Inspect **recovery** for the first-pass count and retry outcome. By default, weak results include a bilingual **directory** on page one. **scope** reports profile and toolset limits. Search never executes a suggested operation.
 
 普通问句匹配较弱或没有候选时，服务会在同一次调用内自动补查。完整模式默认可见 13 类、202 个内置操作。查询“抓张图”可找到 **runtime.capture**，查询“铺几格砖”可找到 **workshop.paint**。空查询可浏览目录。目录只列出当前连接允许的操作，命中结果仍需核对用途与参数。
 
 - Use an exact route with **schema: true** to inspect arguments. Set **directory: false** to omit the bilingual directory.
 - **stats: true** returns in-memory counters. Search metrics retain no query text. Set **GP_SEARCH_METRICS=off** to disable them. Stateless requests have request-local counters.
-- Reconnect after updating the source and check **search_revision** is **3**. Existing release archives may predate these changes.
+- Reconnect after updating the source and check **search_revision** is **4**. Existing release archives may predate these changes.
 - Run **npm run test:search** with Node and a working Godot executable (set **GODOT_BIN** if needed). Integration checks use temporary projects.
 
 ### Codex (`~/.codex/config.toml`)
@@ -209,12 +234,13 @@ In compact mode, pass the inner options directly to **godot_find**. For this exa
 [mcp_servers.godot-pipeline]
 command = '/absolute/path/to/godot-godmode/godot-pipeline-host'
 args = []
+env = { GP_GUIDANCE = "compact", GP_DIRECTORY = "adaptive" }
 startup_timeout_sec = 60
 tool_timeout_sec = 600
 default_tools_approval_mode = "approve"
 ```
 
-### Built-in Agent Skill / 附带通用 AI 技能手册
+### Optional Agent Skill / 附带通用 AI 技能手册
 Copy [`skills/godot-pipeline/SKILL.md`](skills/godot-pipeline/SKILL.md) into your Antigravity (`~/.gemini/config/skills/godot-pipeline/`), Codex (`~/.codex/skills/godot-pipeline/`), or Claude Code skills folder so your agent immediately masters all 3 channels, exit codes, physics stepping, and safety guards.
 
 ---

@@ -16,9 +16,11 @@ Choose the channel by task:
 1. Start every session by calling `godot_doctor` (pass `project_path` explicitly) and verifying `pipeline === "3.1.0"`.
 2. In default full MCP mode (23 tools / 202 operations), search operations via `godot_project` (`op="catalog"`, `options={"query": "...", "schema": true, "limit": 5}`).
 3. In ultra-compact search mode (`GP_DISCOVERY=search`, 2 tools / ~275 tokens), use `godot_find` to discover exact routes and schemas, then execute via `godot_dispatch`.
-   - Search revision 3 automatically retries weak or empty natural-language queries. Read `items`, `recovery`, and the bilingual `directory` on weak first pages. Check `scope` before drawing conclusions about missing operations. An empty query lists visible routes.
+   - Search revision 4 automatically retries weak or empty natural-language queries. Read `items`, `recovery`, and the bilingual `directory` or its `directory_ref` on weak first pages. Check `scope` before drawing conclusions about missing operations. An empty query lists visible routes.
    - Inspect the exact route with `schema: true` before dispatch. Search never executes the operation or grants permissions.
 
+   - Follow the relevant steps in `workflow` only when authorized. Inspect `guide.requires` and `guide.verify` on exact schemas. After an action, check `recommended_next` or diagnose failures with `recovery.steps` and `recovery.check`. Check state before repeating any write.
+   - Read `godot://guide/quickstart` or `godot://guide/examples` for additional context when needed.
 4. Always separate transport success (`ok: true`) from gameplay/audit assertions (`passed`, `checks`, `failures`, `issues`, `complete`).
 
 ## Strict CLI Exit Codes

@@ -7,6 +7,8 @@ import { tools } from '../lib/toolbox.mjs';
 import { errorResult } from '../lib/commands.mjs';
 import { fault } from '../lib/config.mjs';
 import { Scheduler } from '../lib/requests.mjs';
+import {advisor,guideList,guideRead} from '../lib/agent-guide.mjs';
+import {compact as catalog} from '../lib/discovery.mjs';
 import {searchMetrics} from '../lib/discovery-support.mjs';
 
 import {authorize,inventory,prompts,prompt} from '../lib/access.mjs';
@@ -16,7 +18,9 @@ if(!['full','read','play'].includes(profile))throw Error('Unknown GP_PROFILE');
 const legacySelection = process.env.GP_TOOLSETS ? (await import('../lib/toolsets.mjs')).toolsets(inventory(profile), process.env.GP_TOOLSETS) : null;
 const mode=process.env.GP_DISCOVERY||'full';
 if(!['search','full'].includes(mode))throw Error('Use GP_DISCOVERY=full or search');
-const compact=mode==='search'?(await import('../lib/discovery.mjs')).compact(profile):null;
+const visible=inventory(profile);
+const compact=mode==='search'?catalog(profile):null;
+const {hint,suggest}=advisor(mode,profile,visible);
 const versions=LEGACY;
 const fixedSelection=legacySelection?.list().slice(1);
 const scheduler = new Scheduler();
@@ -54,6 +58,7 @@ async function handle(line) {
   if(calls.has(id)) return fail(id,-32600,'Duplicate active request id');
   const modern=isModern(method,params);
   const selection=modern?null:legacySelection;
+  const view=()=>selection?.list()??fixedSelection??visible;
   const version=modern?CURRENT:(negotiated??versions[0]);
   const controller = new AbortController();
   calls.set(id,controller);
@@ -62,14 +67,14 @@ async function handle(line) {
     else if(!negotiated&&!['initialize','ping'].includes(method))return fail(id,-32602,'Include per-request metadata or initialize a legacy client');
     let result, changed = false;
     switch(method) {
-      case 'server/discover':result=discover(profile==='full');break;
+      case 'server/discover':result=discover(profile==='full',false,hint(view()));break;
       case 'completion/complete':if(profile!=='full')return fail(id,-32601,'Unavailable');result=recipeCompletion(params);break;
       case 'initialize':
         catalogJSON=undefined;
         sessionMetrics=searchMetrics();
         negotiated=versions.includes(params.protocolVersion)?params.protocolVersion:versions.at(-1);
-        result={protocolVersion:negotiated,capabilities:{tools:{listChanged:!!selection},...(profile==='full'?{resources:{subscribe:true,listChanged:true},completions:{}}:{}),prompts:{listChanged:false}},
-          serverInfo:SERVER};
+        result={protocolVersion:negotiated,capabilities:{tools:{listChanged:!!selection},...(profile==='full'?{resources:{subscribe:true,listChanged:true},completions:{}}:{resources:{listChanged:!!selection}}),prompts:{listChanged:false}},
+          serverInfo:SERVER,instructions:hint(view())};
         break;
       case 'ping':result={};break;
       case 'tools/list':
@@ -79,19 +84,29 @@ async function handle(line) {
         if (!modern && !selection && Object.keys(params).length===0) {
           const now=performance.now();
           if (catalogJSON===undefined || now>=expiresAt) {
-            catalogJSON=JSON.stringify({tools:compact?.specs ?? inventory(profile)});
+            catalogJSON=JSON.stringify({tools:compact?.specs ?? visible});
             expiresAt=now+60000;
           }
           if (!controller.discard) sendFrame('{"jsonrpc":"2.0","id":'+JSON.stringify(id)+',"result":'+catalogJSON+'}');
           return;
         }
-        result={tools:compact?.specs ?? selection?.list() ?? fixedSelection ?? inventory(profile)};
+        result={tools:compact?.specs ?? view()};
         break;
       case 'prompts/list':result={prompts:profile==='full'?prompts:[]};break;
       case 'prompts/get':if(profile!=='full')return fail(id,-32602,'Unavailable');result=prompt(params);break;
       case 'resources/list':case 'resources/templates/list':case 'resources/read':
       case 'resources/subscribe':case 'resources/unsubscribe':
-        if(profile!=='full')return fail(id,-32601,'Unavailable');
+        if(method==='resources/read'&&typeof params.uri==='string'&&params.uri.startsWith('godot://guide/')){
+          result=guideRead(params.uri,view());
+          if(!result)return fail(id,-32602,'Unknown guide');
+          break;
+        }
+        if(profile!=='full'){
+          if(method==='resources/list')result={resources:guideList(view())};
+          else if(method==='resources/templates/list')result={resourceTemplates:[]};
+          else return fail(id,-32601,'Unavailable');
+          break;
+        }
         if(modern){
           if(method==='resources/subscribe'||method==='resources/unsubscribe')return fail(id,-32601,'Legacy subscription method');
           // Resolve only an explicitly configured project. Modern listing is
@@ -99,6 +114,7 @@ async function handle(line) {
           const scoped=new Resources(()=>{});
           try{result=await scoped.handle(method,params)}finally{scoped.close()}
         }else result=await resources.handle(method,params);
+        if(method==='resources/list'&&params.cursor==null)result.resources.push(...guideList(view()));
         break;
       case 'tools/call':{
         let args=params.arguments??{},name=params.name;
@@ -143,6 +159,7 @@ async function handle(line) {
           });
           if(profile==='full'&&!modern)resources.remember(tool.scope??args,route);
         } catch(err) {value=errorResult(err);}
+        value=suggest(route,value,view());
         const image=inlineImage(route,args,value);
         result={content:[{type:'text',text:JSON.stringify(value)},...(image?[image]:[])],isError:!value.ok};
         if(version>='2025-06-18') result.structuredContent=value;
@@ -151,7 +168,10 @@ async function handle(line) {
       default:return fail(id,-32601,'Method not found');
     }
     if(!controller.discard)send({jsonrpc:'2.0',id,result:modern?complete(result,method):result});
-    if(changed)send({jsonrpc:'2.0',method:'notifications/tools/list_changed'});
+    if(changed){
+      send({jsonrpc:'2.0',method:'notifications/tools/list_changed'});
+      send({jsonrpc:'2.0',method:'notifications/resources/list_changed'});
+    }
   } catch(err) {
     if(!controller.discard)fail(id,modern&&err.rpcCode===-32002?-32602:err.rpcCode??-32603,err.message,err.data);
   } finally {calls.delete(id);}

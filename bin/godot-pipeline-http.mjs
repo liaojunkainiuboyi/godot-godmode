@@ -11,6 +11,8 @@ import {authorize,inventory} from '../lib/access.mjs';
 import {Scheduler} from '../lib/requests.mjs';
 import {tools} from '../lib/toolbox.mjs';
 import {errorResult} from '../lib/commands.mjs';
+import {advisor,guideList,guideRead} from '../lib/agent-guide.mjs';
+import {compact as catalog} from '../lib/discovery.mjs';
 import {searchMetrics} from '../lib/discovery-support.mjs';
 
 const options=Object.create(null);
@@ -28,7 +30,9 @@ delete process.env.GP_HTTP_BEARER;
 const profile=options['--profile']||'read';
 const mode=process.env.GP_DISCOVERY||'full';
 if(!['search','full'].includes(mode))throw Error('Use GP_DISCOVERY=full or search');
-const compact=mode==='search'?(await import('../lib/discovery.mjs')).compact(profile):null;
+const visible=inventory(profile);
+const compact=mode==='search'?catalog(profile):null;
+const {hint,suggest}=advisor(mode,profile,visible);
 if(!['read','play'].includes(profile))throw Error('HTTP profile must be read or play');
 const port=Number(options['--port']??0),addr='127.0.0.1';
 if(!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid port');
@@ -81,7 +85,7 @@ async function serve(req,res){
   try{validateRequest(msg.method,params,req.headers)}
   catch(e){return fail(e.rpcCode,e.message,e.rpcCode===-32601?404:400,e.data)}
   if(id===undefined)return end(202);
-  if(msg.method==='server/discover')return ok(discover(false,true));
+  if(msg.method==='server/discover')return ok(discover(false,true,hint(visible)));
   // Never associate an HTTP request's id or cancellation with a legacy
   // session or a simultaneous, unrelated stateless request.
   session={version:CURRENT,requests:new Map(),metrics:searchMetrics('request')};
@@ -93,7 +97,7 @@ async function serve(req,res){
   const version=versions.includes(params.protocolVersion)?params.protocolVersion:versions.at(-1);
   sessions.set(uid,{version,requests:new Map(),last:Date.now(),metrics:searchMetrics()});
   res.setHeader('MCP-Session-Id',uid);
-  return ok({protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:SERVER});
+  return ok({protocolVersion:version,capabilities:{tools:{listChanged:false},resources:{}},serverInfo:SERVER,instructions:hint(visible)});
  }
  if(!modern&&!sid)return end(400);
  if(!session)return end(404);
@@ -106,6 +110,12 @@ async function serve(req,res){
  if(session.requests.has(id))return fail(-32600,'Duplicate active request id');
  if(msg.method==='ping')return ok({});
  if(msg.method==='tools/list')return ok({tools:compact?.specs??inventory(profile)});
+ if(msg.method==='resources/list')return ok({resources:guideList(visible)});
+ if(msg.method==='resources/templates/list')return ok({resourceTemplates:[]});
+ if(msg.method==='resources/read'){
+  const doc=typeof params.uri==='string'&&guideRead(params.uri,visible);
+  return doc?ok(doc):fail(-32602,'Unknown guide');
+ }
  if(msg.method!=='tools/call')return fail(-32601,'Unknown method',modern?404:200);
  let name=params.name,args=params.arguments??{};
  if(compact){
@@ -132,6 +142,7 @@ async function serve(req,res){
   let value;
   try{value=await scheduler.submit(route,scoped,c,async()=>({ok:true,...await tool.run(scoped,route==='project.catalog'?{profile,metrics:session.metrics}:undefined)}))}
   catch(e){value=errorResult(e)}
+  value=suggest(route,value,visible);
   const result={content:[{type:'text',text:JSON.stringify(value)}],isError:!value.ok};
   if(session.version>='2025-06-18')result.structuredContent=value;
   ok(result);

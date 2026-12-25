@@ -2,7 +2,7 @@
 // Tiers:
 //   --search  : search quality, discovery, fallback, protocol and HTTP
 //   --smoke   : fast 5-suite verification (zero extra SDK/export-template deps)
-//   (default) : full 38 self-contained suites
+//   (default) : full self-contained suites
 //   --managed : C# / OmniSharp / NetCoreDbg suite
 //   --all     : full + managed
 import {spawn} from 'node:child_process';
@@ -18,8 +18,8 @@ const selected=flag=>choices.has(flag)||choices.has('--all');
 const smokeOnly=choices.has('--smoke')&&!choices.has('--local')&&!choices.has('--all');
 const base=!smokeOnly&&(!choices.size||selected('--local'));
 const smoke=['search','modern','runtime','editor','multi_and_reload'];
-const full=['matrix','cold','docs','migration','modern','search','trace','multiplayer','input_spaces','ui','audio','memory','animation','asset_views','batch_compare','hierarchy','node_query','live_nodes','interop','web','spatial','lifecycle','transport','physics','runtime','editor','playtest','resources','debug','protocol','studio','workshop','http','headless_editor','embedded','direct_studio','frameworks','multi_and_reload'];
-const tests=searchOnly?['search_quality','search','fallback','protocol','http']:[...(smokeOnly?smoke:base?full:[]), ...(selected('--managed')?['managed']:[])];
+const full=['guidance','search_quality','fallback','matrix','cold','docs','migration','modern','search','trace','multiplayer','input_spaces','ui','audio','memory','animation','asset_views','batch_compare','hierarchy','node_query','live_nodes','interop','web','spatial','lifecycle','transport','physics','runtime','editor','playtest','resources','debug','protocol','studio','workshop','http','headless_editor','embedded','direct_studio','frameworks','multi_and_reload'];
+const tests=searchOnly?['search_quality','search','fallback','guidance','protocol','http']:[...(smokeOnly?smoke:base?full:[]), ...(selected('--managed')?['managed']:[])];
 const names={matrix:'matrix-'+process.platform,editor:'editor_extra',runtime:'runtime_extra'};
 const r={ok:false,tier:searchOnly?'search':smokeOnly?'smoke':selected('--all')?'all':selected('--managed')&&!base?'managed':'full',started:new Date().toISOString(),planned:tests,platform:process.platform,node:process.version,runs:[]};
 const out=path.join(root,'tests','out');

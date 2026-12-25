@@ -57,7 +57,7 @@ function directory(page,expected){
  assert(!JSON.stringify(page.directory).includes(marker));
 }
 function scoped(page,profile,expected,filtered=false){
- assert.equal(page.search_revision,3);
+ assert.equal(page.search_revision,4);
  assert.equal(page.profile,profile);
  assert.equal(page.available,expected.length);
  assert.equal(page.scope.profile_restricted,profile!=='full');
