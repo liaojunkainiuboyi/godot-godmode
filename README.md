@@ -105,10 +105,16 @@ All benchmarks below use **paired AB/BA cold starts**, **nearest-rank percentile
 
 ## Quick Start / 3 分钟上手
 
-### Prerequisites / 环境要求
+### Portable R4 / 便携版
+
+[Download the latest portable package](https://github.com/liaojunkainiuboyi/godot-godmode/releases/latest) for Windows x64, Linux x64 or Apple Silicon macOS. Extract it and open **START-HERE.md**. Run the host with `--self-check`, then `--mcp-config` (JSON) or `--codex-config` (TOML). Node.js and the bridge are included. You still need Godot for engine tasks.
+
+[便携版中英文说明](docs/PORTABLE.md) · 下载对应平台压缩包，解压后运行自检和配置生成命令，无需克隆源码或安装 Node.js、Go、Skill。下文的源码安装步骤可跳过。
+
+### Source prerequisites / 源码环境要求
 - **Godot 4.4.1 – 4.8** (Standard GDScript build; optionally Godot .NET + dotnet/OmniSharp/NetCoreDbg for C# debugging)
 - **Node.js 22+** (tested on Node.js 24, **zero `npm install` needed**)
-- *(Optional)* **Go 1.22+** to build the ultra-fast native stdio multiplexer (`godot-pipeline-host`)
+- *(Optional)* **Go 1.23+** to build the ultra-fast native stdio multiplexer (`godot-pipeline-host`)
 
 ### 1. Clone & Check / 克隆并自检
 
@@ -133,7 +139,6 @@ node bin/godot-pipeline.mjs install --project-path /path/to/your-godot-project
 
 ### 3. *(Optional)* Get the Native Go Host / 获取原生 Go 宿主（推荐，0ms 列表缓存 + 并发多路调度）
 
-- **Prebuilt binary (Windows x64, zero Go setup)**: Download `godot-pipeline-host-windows-x64.exe` from [GitHub Releases (`v3.1.0`)](https://github.com/liaojunkainiuboyi/godot-godmode/releases/latest), place it in the repo root (optionally rename to `godot-pipeline-host.exe`), and run `.\godot-pipeline-host.exe --self-check`.
 - **Or build from source**:
 
 ```powershell

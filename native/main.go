@@ -90,11 +90,25 @@ func supervise(cmd *exec.Cmd) error {
 	}
 }
 func run() error {
+	args := os.Args[1:]
+	if len(args) == 1 && (args[0] == "--mcp-config" || args[0] == "--codex-config") {
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		if args[0] == "--codex-config" {
+			fmt.Printf("[mcp_servers.godot-pipeline]\ncommand = %q\nargs = []\nenv = { GP_DIRECTORY = \"adaptive\", GP_GUIDANCE = \"compact\" }\n", exe)
+			return nil
+		}
+		entry := map[string]any{"command": exe, "args": []string{}, "env": map[string]string{"GP_DIRECTORY": "adaptive", "GP_GUIDANCE": "compact"}}
+		out := json.NewEncoder(os.Stdout)
+		out.SetIndent("", "  ")
+		return out.Encode(map[string]any{"mcpServers": map[string]any{"godot-pipeline": entry}})
+	}
 	node, dir, err := resolve()
 	if err != nil {
 		return err
 	}
-	args := os.Args[1:]
 	if len(args) == 1 && (args[0] == "--version" || args[0] == "--self-check") {
 		meta, err := os.ReadFile(filepath.Join(dir, "package.json"))
 		if err != nil {
