@@ -11,6 +11,7 @@ import {authorize,inventory} from '../lib/access.mjs';
 import {Scheduler} from '../lib/requests.mjs';
 import {tools} from '../lib/toolbox.mjs';
 import {errorResult} from '../lib/commands.mjs';
+import {searchMetrics} from '../lib/discovery-support.mjs';
 
 const options=Object.create(null);
 for(let i=2;i<process.argv.length;i+=2){
@@ -83,14 +84,14 @@ async function serve(req,res){
   if(msg.method==='server/discover')return ok(discover(false,true));
   // Never associate an HTTP request's id or cancellation with a legacy
   // session or a simultaneous, unrelated stateless request.
-  session={version:CURRENT,requests:new Map()};
+  session={version:CURRENT,requests:new Map(),metrics:searchMetrics('request')};
  }
  if(msg.method==='initialize'){
   if(id===undefined||sid)return fail(-32600,'Invalid initialization',400);
   if(sessions.size>=32)return end(429);
   const uid=randomBytes(24).toString('hex');
   const version=versions.includes(params.protocolVersion)?params.protocolVersion:versions.at(-1);
-  sessions.set(uid,{version,requests:new Map(),last:Date.now()});
+  sessions.set(uid,{version,requests:new Map(),last:Date.now(),metrics:searchMetrics()});
   res.setHeader('MCP-Session-Id',uid);
   return ok({protocolVersion:version,capabilities:{tools:{listChanged:false}},serverInfo:SERVER});
  }
@@ -109,7 +110,7 @@ async function serve(req,res){
  let name=params.name,args=params.arguments??{};
  if(compact){
   let found;
-  try{found=compact.resolve(name,args)}catch(e){return fail(-32602,e.message)}
+  try{found=compact.resolve(name,args,session.metrics)}catch(e){return fail(-32602,e.message)}
   if(found.answer){
    const result={content:[{type:'text',text:JSON.stringify(found.answer)}],isError:false};
    if(session.version>='2025-06-18')result.structuredContent=found.answer;
@@ -129,7 +130,7 @@ async function serve(req,res){
  try{
   const scoped={...args,project_path:project};
   let value;
-  try{value=await scheduler.submit(route,scoped,c,async()=>({ok:true,...await tool.run(scoped,route==='project.catalog'?{profile}:undefined)}))}
+  try{value=await scheduler.submit(route,scoped,c,async()=>({ok:true,...await tool.run(scoped,route==='project.catalog'?{profile,metrics:session.metrics}:undefined)}))}
   catch(e){value=errorResult(e)}
   const result={content:[{type:'text',text:JSON.stringify(value)}],isError:!value.ok};
   if(session.version>='2025-06-18')result.structuredContent=value;

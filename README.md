@@ -187,6 +187,23 @@ In search mode, your AI sees only:
 - `godot_find` — bilingual (EN/ZH) semantic lookup across all 202 operations + live schema inspection
 - `godot_dispatch` — executes any authorized exact route
 
+### Search R3 / 自动补查与双语目录
+
+On the current source branch, send a symptom to **godot_project** in full mode. Include your own project path.
+
+```json
+{"project_path":"/path/to/game","op":"catalog","options":{"query":"椅子腿没挨着地板","limit":1}}
+```
+
+In compact mode, pass the inner options directly to **godot_find**. For this example the first pass finds nothing. The server retries in the same request and suggests **world.support**. Inspect **recovery** for the first-pass count and retry outcome. Weak results include a bilingual **directory** on page one. **scope** reports profile and toolset limits. Search never executes a suggested operation.
+
+普通问句匹配较弱或没有候选时，服务会在同一次调用内自动补查。完整模式默认可见 13 类、202 个内置操作。查询“抓张图”可找到 **runtime.capture**，查询“铺几格砖”可找到 **workshop.paint**。空查询可浏览目录。目录只列出当前连接允许的操作，命中结果仍需核对用途与参数。
+
+- Use an exact route with **schema: true** to inspect arguments. Set **directory: false** to omit the bilingual directory.
+- **stats: true** returns in-memory counters. Search metrics retain no query text. Set **GP_SEARCH_METRICS=off** to disable them. Stateless requests have request-local counters.
+- Reconnect after updating the source and check **search_revision** is **3**. Existing release archives may predate these changes.
+- Run **npm run test:search** with Node and a working Godot executable (set **GODOT_BIN** if needed). Integration checks use temporary projects.
+
 ### Codex (`~/.codex/config.toml`)
 ```toml
 [mcp_servers.godot-pipeline]

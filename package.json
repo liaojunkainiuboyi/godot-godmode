@@ -13,6 +13,7 @@
   },
   "scripts": {
     "test": "node tests/verify_suite.mjs --smoke",
+    "test:search": "node tests/verify_suite.mjs --search",
     "test:full": "node tests/verify_suite.mjs",
     "test:managed": "node tests/verify_suite.mjs --managed",
     "test:go": "go test -C native ./..."

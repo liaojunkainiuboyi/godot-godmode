@@ -58,7 +58,7 @@ export async function verifyDiscovery(check) {
   assert.throws(()=>compareCommands(contract.cli,{...commands,'runtime.step':commands['runtime.step']+' !new_field'}),/requires/);
   assert.throws(()=>toolsets(inventory('read'),'blender'),/groups/);
   check('removed fields, new mandatory CLI fields and unavailable profiles detected',true);
-  const newClient = (profile,initial) => new Client(root,{GP_PROFILE:profile,GP_TOOLSETS:initial,GP_EXTENSION_PROJECT:''});
+  const newClient = (profile,initial) => new Client(root,{GP_PROFILE:profile,GP_TOOLSETS:initial,GP_EXTENSION_PROJECT:'',GP_SEARCH_METRICS:'memory'});
   const a = newClient('full','core'), b = newClient('full','core,code');
   try {
     const init = await a.init();
@@ -80,6 +80,21 @@ export async function verifyDiscovery(check) {
     const available=await shown('blender.compare'),hidden=await shown('qa.trace');
     check('Catalog search follows connection toolset',available.items[0].route==='blender.compare'&&available.items[0].args.properties.options.oneOf.length===2&&
      !hidden.items.some(x=>x.route==='qa.trace')&&available.available===hidden.available&&available.available<202);
+    const grouped=async (c,options={},error)=>c.call('project',{op:'catalog',options},error);
+    const firstGroups=(await grouped(a)).options;
+    const filtered=await grouped(a,{query:'qa.trace',stats:true});
+    check('Fallback reports filtered scope without enumerating disabled tools',
+      filtered.recovery.reason==='toolset_scope'&&filtered.scope.toolsets_filtered&&filtered.quality.queries>0&&
+      !JSON.stringify(filtered).includes('qa.trace'));
+    const initialIndex=(await grouped(a,{query:'',limit:1})).route_index;
+    check('One-page index follows initial toolsets',initialIndex.length===available.available&&
+       initialIndex.includes('blender.compare')&&!initialIndex.includes('qa.trace'));
+    assert.deepEqual(ordered(Object.keys(firstGroups)),['blender','project','world']);
+    await grouped(a,{group:'qa'},'INVALID_ARGUMENT');
+    await grouped(a,{group:['world']},'INVALID_ARGUMENT');
+    await grouped(a,{qurey:'route'},'INVALID_ARGUMENT');
+    check('Hidden groups and invalid filters cannot return the unscoped menu',
+      (await grouped(a,{group:'world'})).options.route===firstGroups.world.route);
     const other = await b.raw('toolsets');
     check('legacy negotiation and connection-local state',
       !other.structuredContent && JSON.parse(other.content[0].text).active.includes('code') &&
@@ -95,6 +110,13 @@ export async function verifyDiscovery(check) {
     const expanded = (await a.request('tools/list')).tools.filter(t=>t.name!=='godot_toolsets');
     compatible(contract.tools,expanded);
     check('expanded compact tools match the standard inventory',expanded.length===full.length && refresh(a)===2);
+    const counterCheck=await grouped(a,{query:'',stats:true,limit:1});
+    check('A changed scope starts fresh search counters and discards the filtered flag',
+      !counterCheck.scope.toolsets_filtered&&counterCheck.quality.queries===0);
+    const refreshed=await shown('qa.trace');
+    const expandedIndex=counterCheck.route_index;
+    check('Search and group views reflect enabled tools immediately',
+      refreshed.items[0].route==='qa.trace'&&!!(await grouped(a,{group:'qa'})).options.trace&&expandedIndex.includes('qa.trace'));
     await a.call('toolsets',{op:'disable',groups:['project']});
     await assert.rejects(a.raw('project',{op:'catalog'}),noUnknown);
     await a.call('toolsets',{op:'replace',groups:[]});
@@ -108,6 +130,21 @@ export async function verifyDiscovery(check) {
       await c.init();
       const list = (await c.request('tools/list')).tools.slice(1);
       assert.deepEqual(list,inventory(profile));
+      const menu=(await c.call('project',{op:'catalog'})).options;
+      for(const [name,ops] of Object.entries(menu)){
+        const allowed=list.find(spec=>spec.name==='godot_'+name).inputSchema.properties.op.enum;
+        assert.deepEqual(ordered(Object.keys(ops).filter(k=>k!=='summary')),ordered(allowed));
+      }
+      await c.call('project',{op:'catalog',options:{group:'blender'}},'INVALID_ARGUMENT');
+      check(profile+' group contracts match visible operations',!!menu.project.inspect&&!menu.project.batch&&!menu.blender);
+      for(const route of ['project.index','project.impact','project.analyze','project.audit','workshop.shortcuts']){
+        const [g,verb]=route.split('.');
+        const item=(await c.call('project',{op:'catalog',options:{query:route,limit:1,schema:true}})).items[0];
+        assert.equal(item.description,menu[g][verb]);
+        assert.equal(item.args.properties.options.description,item.description);
+        assert.doesNotMatch(item.description,/engine_dependencies|report_path|apply\?|events\?/);
+      }
+      check(profile+' grouped and searchable descriptions agree on permitted options',true);
       await c.call('toolsets',{op:'enable',groups:['blender']},'INVALID_ARGUMENT');
       await assert.rejects(c.raw('runtime_launch'),noUnknown);
       await c.call('runtime_inspect',{op:'set_prop'},'FORBIDDEN');

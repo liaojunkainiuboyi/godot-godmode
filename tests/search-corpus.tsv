@@ -1,0 +1,204 @@
+# One route per row. Five independent requests in order: short Chinese, conversational Chinese, English, mixed/technical, alternate wording.
+# Keep these cases out of the production search index. Exact route, negative and spelling tests are scored separately.
+doctor	检查 Godot 连接	引擎版本兼容不兼容	diagnose engine and addon installation	Godot 插件为啥连不上	查一下桥接服务有没有装好
+script.check	离线检查脚本	这个脚本语法能过吗	parse a GDScript file without running it	用无头模式检查 gd 文件语法	帮我找单个脚本里的编译错误
+editor.launch	打开编辑器	只读方式启动工程编辑器	start the project editor	带调试端口启动 Godot 编辑器	把工程开起来用于编辑
+editor.status	检查编辑器状态	编辑器现在开着吗	is the editor ready	看一下 editor 哪些场景没保存	确认编辑器进程是否在线
+editor.open_scene	打开指定场景	把正在编辑的关卡换成大厅	open a scene for editing	在编辑器里载入 tscn	切换到另一个场景文件
+editor.set_auto_tick	编辑器自动刷新	让编辑器在后台也持续更新	enable continuous editor updates	给 editor 打开自动 tick	关掉编辑器后台自动刷新
+editor.reload_fs	刷新文件系统	让编辑器重扫刚改的文件	rescan the editor filesystem	刷新 res:// 的文件列表	编辑器重新扫描外部变更
+editor.play	编辑器内试玩	在编辑器里运行当前场景	play this scene from the editor	在 editor 里点运行	从编辑器启动游戏预览
+editor.stop	停止编辑器播放	结束编辑器里面的运行	stop playing in editor	停止 editor 启动的游戏	退出场景的编辑器试玩
+editor.logs	看编辑器报错	刚才编辑器控制台输出了什么	show recent editor log messages	读取 editor 的错误日志	找出编辑器里的红字
+editor.camera	编辑器相机位置	把编辑视口对准目标	set the editor camera angle	调整 3D 编辑器的视角	当前编辑器镜头朝哪儿
+editor.quit	退出编辑器	把编辑工程的窗口关掉	close the Godot editor	结束 editor 进程	关闭已打开的编辑器
+scene.tree	查看场景层级	这个编辑场景下有哪些节点	show the edited scene hierarchy	列出编辑器的 Node 树和变换	展开当前场景的节点树
+node.get	读取编辑器节点	看看这个节点在编辑器里的属性	get properties of a node in the edited scene	查编辑场景里 Node3D 的属性	读取选定场景节点的详情
+node.create	添加子节点	给根节点下面加一盏灯	create a new child node	新建一个 Node3D 节点	在场景里建个节点
+node.delete	移除子节点	从场景里删掉这个节点	delete a scene node	删除编辑器里的 Sprite2D 节点	去掉多余的场景节点
+node.reparent	改节点父级	把节点移到别的父节点底下	move a node under a different parent	替换 Node 的父节点	调整节点的父子关系
+node.set_prop	修改节点属性	改一下编辑器节点的位置	set a property on an edited node	修改场景节点的 position 值	给当前场景里的节点设置属性
+signal.list	节点信号清单	这个节点能发出哪些信号	list available signals on a node	查看节点的 signal 列表	查一下节点信号有哪些
+signal.connect	绑定信号	把按钮信号接到指定函数	connect a signal to a method	把 pressed 信号连到回调	给节点添加一条信号连接
+signal.disconnect	断开节点信号	把回调和信号的连接取消	disconnect signal from its handler	移除 pressed 信号连接	解除信号绑定
+resource.list	列出工程资源	找出目录下所有场景文件	list resources by extension	列一下 res:// 下的 tscn 文件	按后缀筛选资源列表
+editor.undo	撤销编辑	退回上一步编辑器操作	undo the last editor action	在编辑器里执行 Ctrl Z	还原上一次场景编辑
+editor.redo	重做上一步	把编辑器撤销的操作再做回来	redo an editor change	执行编辑器的 Ctrl Shift Z	恢复刚才撤销的场景修改
+editor.save_scene	保存编辑场景	把我正在编辑的场景存到磁盘	save the active scene	把编辑器里的 tscn 保存一下	保存一下当前打开的场景
+editor.capture	编辑器视口截图	帮我截一下编辑画面	capture the editor viewport	给编辑器的 3D 视图截张 PNG	编辑器里截个图
+editor.compare	编辑器截图对比	比较两张编辑视口图的像素差异	compare editor screenshots	给编辑器 PNG 做差异图	检查编辑器图像和参考图是否一致
+editor.eval	执行编辑器代码	在编辑器上下文里运行一段脚本	evaluate code in the editor	编辑器中执行 GDScript 片段	临时跑一段编辑器脚本
+runtime.launch	启动游戏实例	把游戏从主场景跑起来	start a standalone game instance	启动一个 headless 游戏客户端	多开游戏并在开始时暂停
+runtime.stop	结束游戏进程	把正在跑的几个游戏都关掉	stop the running game	退出指定 runtime 实例	关闭独立启动的游戏窗口
+runtime.status	查询游戏运行状态	游戏已经启动好了吗	check the status of this game process	确认 runtime 的 PID 和渲染器	游戏实例还在线吗
+runtime.instances	列出运行中的游戏	现在一共开了几个游戏实例	list active runtime instances	查看所有游戏客户端的 PID	多开的游戏分别叫什么
+runtime.tree	读取运行时节点层级	游戏跑起来以后场景树长什么样	inspect the live game tree	查看运行中 /root 下的节点	列出游戏里实际存在的子节点
+runtime.raycast	发射检测射线	检查两点之间的射线打中了谁	cast a ray into the physics world	运行时做 3D 射线命中检测	沿这条线检测碰撞物
+runtime.contacts	角色接触点	玩家刚才撞到什么物体	list character collision contacts	取 CharacterBody3D 的滑动碰撞法线	查角色最近一次移动的碰撞接触
+runtime.get_prop	读取运行时属性	查一下游戏中玩家的当前位置	read a property from a live node	取角色运行时 global_position 的值	游戏运行中看某个属性现在是多少
+runtime.set_prop	设置运行时属性	游戏跑着的时候修改角色速度	write a property on a live node	修改运行中节点的 velocity	给游戏里的属性赋新值
+runtime.call	运行时调用方法	让游戏里的节点执行指定函数	invoke a method on a live object	运行时调用节点的 reset 方法	传参数给正在运行的角色方法
+runtime.reload_script	运行中重载脚本	不退出游戏怎样重新加载脚本	hot reload a script in the running game	热更 GDScript 并保留状态	改完脚本直接在游戏中生效
+runtime.watch_signal	监听运行时信号	开始记录这个节点发出的信号	watch a signal in the game	订阅玩家的 died 信号	注册游戏信号监听
+runtime.unwatch_signal	停止信号监听	取消之前在游戏里订阅的信号	stop watching a runtime signal	撤掉 signal 监听器	不再收集这个信号事件
+runtime.events	查询事件历史	列出刚才监听到的信号事件	read captured signal events	按序号拉取 signal 事件记录	接着上次的位置读取事件
+runtime.perf	游戏实时帧率	看看现在每秒多少帧	read current FPS and draw calls	查询游戏的 FPS 和显存占用	查看运行时性能指标
+runtime.profile	采样帧耗时	连续测几百帧找出卡顿	profile game frame times and hitches	采集 300 帧并统计 P99	分析游戏为什么掉帧
+runtime.profile_start	启动性能采集	开始在后台记录帧时间	start recording performance samples	运行中开始一轮 profiler 采样	开启持续性能分析
+runtime.profile_status	性能采集进度	已经收集了多少帧的性能数据	check profiler status	查一下 profiler 是否还在采集	看看后台性能分析跑到哪了
+runtime.profile_mark	性能采样打标	给当前性能记录加个标记	mark a profiling event	给 profiler 插入一个时间标记	在帧耗时采集中标记角色跳跃
+runtime.profile_stop	结束性能采集	停止帧时间记录并输出报告	stop the frame profiler	结束 profiler 采样取结果	关掉持续性能分析
+runtime.logs	查看游戏报错	游戏刚才崩了看看日志	read recent runtime errors	查看运行中 print 的输出	游戏控制台打印了什么
+runtime.snapshot	保存运行快照	把当前玩家状态记下来以便恢复	take a game state snapshot	保存运行时节点属性 snapshot	存一份当前运行状态
+runtime.restore	恢复游戏快照	回到刚才存下的状态	restore a saved runtime snapshot	从 snapshot 还原游戏属性	读回运行时存档
+runtime.snapshots	快照清单	游戏里存了哪些状态快照	list saved snapshots	列出 runtime 所有快照名	看看现在有几份快照
+runtime.drop_snapshot	清理指定快照	删掉之前存的那份运行快照	delete a saved snapshot	移除名为 start 的游戏快照	丢弃不需要的状态备份快照
+runtime.wait	等待状态满足	等玩家到达指定位置再继续	wait for a runtime condition	等待节点 visible 变为 true	限时等待某个游戏属性变化
+runtime.assert	运行时断言	检查玩家血量是不是等于预期值	assert a property value in game	断言节点 exists 条件成立	验证此刻游戏中的属性条件
+runtime.test	运行游戏测试步骤	在当前实例依次执行输入和断言	run a runtime test sequence	执行内联 runtime 测试 steps	用当前游戏完成一串测试动作
+runtime.input	模拟玩家输入	按住前进键半秒再松开	send simulated keyboard and mouse input	给游戏发送 move_forward 动作	模拟移动鼠标再按键
+runtime.record_start	开始录制操作	把接下来的按键都录下来	start recording input	只录制注入的 input 事件	开启玩家操作录制
+runtime.record_stop	停止录制输入	结束操作录制并保存按键带	stop recording player inputs	保存输入回放文件 tape 并停录	结束按键录制
+runtime.record_status	输入录制状态	看下按键录制还在进行吗	check if input recording is active	查询 input 录制进度	现在记录了多少操作事件
+runtime.replay	重放输入序列	再跑一次刚录好的操作	replay recorded input events	按物理帧回放 tape	复播之前录下的按键
+runtime.ui_tree	列出可见控件	当前游戏界面有哪些按钮	show the live UI element tree	读取运行时 Control 控件树	查界面控件文字和屏幕位置
+runtime.ui_click	按文字点击按钮	帮我点游戏里的开始按钮	click a visible UI control	通过 UI 节点路径点击	模拟单击指定界面控件
+runtime.pause	暂停游戏进程	让现在的游戏先停在这一帧	resume a paused game	切换 runtime 暂停状态	解除游戏暂停
+runtime.step	推进物理帧	暂停后让游戏向前走一帧	advance the game by one frame	手动走十个 physics tick	游戏逐帧步进
+runtime.step_until	按条件逐帧推进	让游戏一帧帧走到玩家落地	step until a condition is met	步进直到目标属性为 true	逐帧执行到条件满足
+runtime.timescale	游戏时间倍率	把游戏速度调成一半	change the game time scale	设置 Engine 的时间缩放为 0.5	让游戏以两倍速运行
+runtime.seed	设置随机种子	让每次游戏里的随机数序列一样	reset the random seed	固定全局 RNG 种子	指定这次运行的随机数初始值
+runtime.capture	运行时截图	截一张玩家看到的画面	take a game screenshot	保存当前摄像机画面到 PNG	给正在运行的游戏截个图
+runtime.compare	比较游戏截图	看运行画面和参考图像差了多少	compare a game screenshot with a reference	对比两张运行时 PNG 的像素	生成游戏截图的差异图
+runtime.eval	执行运行时代码	在游戏进程里跑一小段脚本	evaluate code inside the running game	运行时执行 GDScript 表达式	向正在运行的游戏提交脚本片段
+lsp.ping	检查语言服务	代码语言服务器连得上吗	ping the language server	检查 LSP 端口连通性	测试脚本语言服务连接
+lsp.symbols	列出脚本符号	这个文件定义了哪些函数和变量	list document symbols	用 LSP 读取文件符号表	获取代码文件的符号清单
+lsp.diagnostics	脚本语义诊断	编辑器语言服务检测到哪些代码错误	request language server diagnostics	查询 GDScript 的 LSP 警告	列出代码检查的诊断信息
+lsp.definition	跳到定义	这个符号是在哪儿声明的	go to definition of a symbol	用 LSP 定位函数定义	查当前变量的定义位置
+lsp.references	查找符号引用	哪些地方调用了这个函数	find all references to a symbol	查询 LSP 给出的变量引用	列出这段代码里标识符的所有用法
+lsp.rename	重构符号名称	给这个变量改名并更新引用	rename a symbol across files	用 LSP 重命名方法	预览修改函数名会变动哪些引用
+lsp.hover	查看悬停说明	鼠标放到这个变量上会提示什么	show hover information for this symbol	取 LSP 的悬停类型提示	查代码光标下的悬浮帮助
+lsp.completion	代码自动补全	这个位置能续写哪些方法	show code completion candidates	查询 LSP 的补全建议	列出成员智能提示候选项
+lsp.signature	函数参数提示	光标处这个调用需要传哪些参数	request signature help at cursor	获取 LSP 函数签名	查看当前方法的签名提示
+lsp.build	编译托管项目	编译一下这个托管脚本工程	build the C sharp project	执行 C# 的 dotnet build	编译指定的 csproj 文件
+lsp.shutdown	关闭语言服务器	结束后台的代码语义服务	shut down the language server	停止 C# LSP 进程	释放 OmniSharp 语言服务
+debug.probe	检测调试端口	调试适配器现在能连吗	probe the debugger connection	检查 DAP 握手	测试调试器通不通
+debug.breakpoints	设置代码断点	让程序跑到指定行就中断	set line breakpoints	给调试器清除 DAP 断点	在脚本第十行打个断点
+debug.stack	调试调用堆栈	断住以后是从哪个函数进来的	inspect the debugger call stack	读取 DAP 的栈帧列表	查看当前断点的调用链
+debug.vars	查看局部变量	断点暂停时变量值是多少	inspect variables in the current stack frame	查 DAP 当前帧的局部变量	列出调试器可见的变量
+debug.eval	断点求值	在调试器里算一下这个表达式	evaluate an expression while debugging	用 DAP 对表达式求值	暂停调试时临时计算变量表达式
+debug.step	单步调试	断点命中后执行下一行	step into a function in the debugger	让 DAP 单步跳出函数	调试时逐行执行代码
+debug.continue	恢复调试执行	断点停住以后继续往下跑	continue execution after hitting a breakpoint	让 DAP 继续运行	调试器从中断处恢复
+debug.launch	启动调试会话	用调试器开一个新游戏进程	launch a game under the debugger	启动 C# 调试并等待断点	开启托管代码调试
+debug.attach	附加进程调试	让调试器接入已经运行的游戏	attach the debugger to an existing process	根据 PID 附加 C# 调试器	连接现有进程进行调试
+debug.disconnect	断开调试连接	让调试器退出但保留游戏进程	detach the debugger	结束 DAP 附加会话	从当前进程解除调试
+debug.pause	中断调试执行	在调试器中立即暂停线程	pause the debuggee	通过 DAP 打断当前执行	让调试程序挂起
+debug.threads	列出调试线程	被调试的进程有几个线程	inspect debugger threads	获取 DAP 活动线程 ID	查看调试器的线程清单
+debug.output	读取调试输出	调试控制台打印了什么	show debugger console output	查询 C# 调试器日志	取最近几条调试会话输出
+project.catalog	操作目录	我能调用哪些工具	browse the tool catalog	查询 MCP 操作的参数 schema	列出全部可用功能
+project.extensions	发现项目工具扩展	项目里注册了哪些自定义工具	list custom project extensions	扫描 mcp_tools 下的扩展函数	查看项目扩展的签名和摘要
+project.bridge	检查桥接插件	这个工程的连接插件要更新吗	install the project bridge addon	检查 Godot Pipeline 插件版本	把运行桥安装到项目
+project.import	导入项目资源	让引擎重新导入这个工程	run the editor import pass	为工程执行 Godot import	项目首次资源导入
+project.debug_alias	调试目录别名	工程中文路径影响调试时建个临时英文目录	create an ASCII alias for the debug project	解决 Windows DAP 中文路径别名问题	关闭调试用的临时路径映射
+project.engines	已安装引擎	这台机器有几个引擎版本	locate installed engine binaries	查本地有哪些 Godot 可执行文件	扫描磁盘上的引擎安装位置
+project.discover	工程主场景	这个项目默认从哪个场景启动	find projects and their entry scenes	扫描目录下的 project.godot 项目	查工程名称和启动路径
+project.analyze	工程结构分析	查查项目里有没有循环依赖	analyze project dependencies and unused assets	列出项目中孤立的 scene 和资源	统计工程脚本规模和信号流
+project.migrate	旧版工程升级	把三代项目在副本中转成四代	migrate an old project to a new engine version	预演 Godot 3 到 4 的迁移	检查旧工程转换后的迁移警告
+project.docs	查看引擎类文档	查一下某个类的方法说明	search the local engine documentation	读取 CharacterBody3D 的 API 文档	查类参考里的属性解释
+project.api_diff	引擎接口差异	升级后哪些方法签名不兼容	compare engine API versions	检查新老 Godot 的 API 变化	对比两份引擎接口清单
+project.api	类接口查询	这个类暴露了哪些方法和属性	inspect engine class methods and enums	读取 ClassDB 的 API 信息	列出引擎类的信号和常量
+project.recipes	项目模板清单	现在有哪些资源生成模板可用	list available resource recipes	查看 scene 配方和参数列表	枚举项目能用的场景模板
+project.recipe	按模板生成场景文件	用项目配方创建一个资源并保存	build a resource from a recipe	根据模板生成新的 tscn	把预设配方写成新的项目资源
+project.mesh_library	构建网格库	把这些模型组成三维地图用的库	generate a mesh library from scenes	给 GridMap 生成 MeshLibrary	检查网格资源库的条目
+project.visual_shader	编辑可视化着色器	给着色器节点图添加连线	edit visual shader graph connections	修改 VisualShader 的节点	创建可视化材质着色图
+project.engine_batch	引擎批量编辑	一次改动多个场景并让引擎重载验证	apply batch scene edits through the engine	批量修改 InputMap 的按键动作	用引擎事务批处理场景文件
+project.uid_batch	批量更新资源标识	一次换掉多个资源的唯一编号	migrate multiple resource UIDs	批量迁移 UID 映射	同步替换多组资源标识符
+project.index	创建项目索引	把项目里的场景和脚本建个索引	index all resources and dependencies	生成工程 UID 与 GLB 索引	导出完整资源引用图
+project.impact	反向依赖查询	这个资源被哪些场景用到了	trace incoming references to a resource	分析删除 tres 文件的影响	列出依赖这个文件的所有资源
+project.search	全文搜索脚本	找一下这个字符串在哪些文件里出现了	search source files for text	在 res:// 中检索函数声明	按关键词查项目源文件
+project.inspect	离线查看场景文件	不打开编辑器展开场景中的嵌套实例	inspect nested scene file contents	静态筛选 tscn 的节点并分组	读取文件里的节点和资源详情
+project.audit	检查工程依赖缺失	查下哪里引用的资源找不到了	audit broken project references	检测重复 UID 和失效路径	扫描项目中的错误资源引用
+project.uid	查资源唯一标识	这个资源路径对应哪个编号	look up a resource UID by path	根据 uid 反查文件路径	迁移单个资源的唯一标识符
+project.batch	项目文件批量修改	一次替换多个工程文件里的内容	preview a transaction of file edits	批量修改项目配置和 res 文件	一组文件移动和删除事务
+project.history	事务历史记录	之前对工程都做过哪些修改	list project transaction journals	查看 journal 历史和待恢复项	列出工程的操作事务记录
+project.recover	恢复中断事务	上次修改工程到一半崩了怎么恢复	recover an interrupted project transaction	检查没写完的 journal	处理未完成的事务日志
+project.rollback	项目事务回滚	撤销已经提交的那次工程修改	roll back a committed transaction	根据事务 ID 恢复提交前的文件	退回上次批量修改前的版本
+project.addons	项目插件列表	这个项目启用了哪些插件	list installed addons and their status	列出 addons 目录的插件状态	查看工程插件清单
+project.addon	安装项目插件	给工程卸载一个不用的插件	update a project addon from a local folder	安装第三方 addon 到工程	管理项目插件的启用禁用
+world.nearby	查找附近物体	玩家周围五米内有哪些节点	find nearby nodes within a radius	查离玩家最近的 NPC	按距离排序周边场景物体
+world.screen	屏幕点选检测	鼠标指着的屏幕位置对应哪个物体	pick a world object at a screen coordinate	把 3D 节点投影到屏幕	视口像素位置的拾取射线
+world.route2d	平面二维寻路	俯视游戏里怎么绕开障碍到终点	plan a 2D path around obstacles	用 AStar2D 找可通行路线	二维地图上的圆形角色绕路
+world.ui_audit	检测界面遮挡	排查按钮为什么按不到	audit UI clipping and focus problems	检查 UI 焦点导航和控件裁切	看界面按钮点击区域是不是太小
+world.peers	联机玩家清单	本机当前连上了哪些玩家	list connected multiplayer peer IDs	查看 ENet 网络统计和权限	检查当前节点的多人网络所有权
+world.observe	同帧读取多个属性	同时看几个角色的数据变化	observe several properties in one frame	给上次的 revision 只取属性增量	批量读取场景状态并比较上次结果
+world.navigation	导航网格路径检查	导航给出的这条路线会撞墙吗	check a navigation mesh path between two points	验证 NavMesh 端点和沿路碰撞	沿导航路径检验障碍
+world.inspect	运行时场景查询	游戏里的节点按类型分组统计	inspect live animation tracks and tile layers	按来源 tscn 筛选 runtime 节点	查看游戏内有哪些动画轨道和关键帧
+world.map	导航地图概览	地图上哪些目标点跟当前区域连通	map connected navigation regions and goals	查看导航 region 和阻塞目标点	统计世界地图里的连通路径
+world.route	三维路线规划	人物到不了房间能找条绕路吗	find a walkable 3D route to the goal	比较 3D 寻路和网格绕障方案	帮玩家规划一条可通行的路径
+world.scan	扫描区域通行空间	检查这片地面哪些格子能让角色通过	scan a grid for capsule clearance	扫描 3D 范围内的可达单元格	用胶囊体逐格检查通行间隙
+world.overlap	排查碰撞体重叠	角色身体穿到墙里去了	detect overlapping physics shapes	检查 3D 模型有没有相互穿插	检测物体之间的穿模深度
+world.support	物体悬空检查	家具是不是浮在地上	check whether meshes are supported by the floor	量一下 Mesh 底部离地距离	找出底下没有支撑的模型
+world.survey	场景环境概览	关卡中有哪些门和可交互物体	survey world objects and collision bodies	汇总场景物体的 AABB 和位置	查看环境中的碰撞形状和导航物体
+world.asset	游戏内模型检查	这个模型在游戏里尺寸和碰撞对不对	inspect a live asset's geometry and materials	排查场景中 GLB 的相机可见性	检查已放置模型的材质和大小
+review.asset_views	模型多视角外观对比	固定灯光和镜头检查两个模型的外观差异	compare multi view renders of two GLB assets	给独立 GLB 渲染多角度预览图	用同一机位核对模型有没有变色
+review.shader	编译着色器	这个着色器在真渲染器里会报错吗	test shader compilation with a real renderer	检查 gdshader 是否能编译	验证着色器文件编译结果
+review.materials	检查场景材质	看看场景灯光和透明材质	inspect materials and texture slots	核对 Mesh 的材质覆盖和灯光	查看渲染中的贴图槽及透明度
+review.memory	内存增长检测	查一下有没有节点没释放	look for memory leaks and orphan nodes	统计运行中 orphan 节点数量	对比内存基线看占用是否上涨
+review.audio	游戏音频分析	游戏怎么听不到声音	inspect audio buses and mute states	查看 AudioStreamPlayer 走的总线和音量	检查音效播放和静音路径
+review.movie	录制带声音的视频	把游戏画面连声音一起导出	record a movie with synchronized audio	使用 Movie Maker 输出 MP4	导出带音轨的场景录像
+review.waveform	检查音频波形	看一下音频文件有没有爆音削波	analyze clipping in a waveform	读取 WAV 各声道 RMS 峰值	检测声音文件的电平和削顶
+review.clip	连续截帧	把实际运行画面录成无声短片	capture a silent gameplay clip	导出逐帧图像和 WebM	把输入回放录成无声视频片段
+review.render	渲染耗时分析	排查场景里是否有过度绘制	profile rendering performance and overdraw	采样渲染 CPU 和 GPU 时间	隐藏部分对象比较渲染开销
+review.functions	脚本性能热点	查一下哪些函数运行最慢	profile script function timings	统计 GDScript 函数调用耗时	查看最占时间的方法
+review.views	场景多机位截图	从多个方向给游戏场景拍照	capture scene views from several cameras	按目标位置自动生成相机组截图 PNG	为现场物体拍一组不同角度的图片
+review.compare	整组画面回归	比对新旧两批截图是否有变化	compare a directory of reference images	批量对比两个目录的 PNG	跑一遍多图视觉回归
+workshop.state	编辑器工作区状态	我当前选中了哪些场景节点	inspect editor workspace and selection	按类统计 editor 中已打开场景的节点	查看当前场景和选中项
+workshop.paint	绘制瓦片地图	给地图这一排格子铺上地砖	paint tiles on a map layer	批量擦除 TileMapLayer 的格子	在图块层里刷地形
+workshop.animation	给角色添加关键帧	在编辑器里新建一段循环动画	create animation tracks and keys	给 AnimationPlayer 写一组关键帧	制作可撤销的属性动画
+workshop.batch	批量编辑场景	把一批模型随机散布在地面上	batch editor changes into one undo action	在编辑器中批量设置 UI 布局	一次创建和修改多个场景物体
+workshop.dialogs	查看编辑器对话框	现在有什么弹窗挡住了编辑器	list open editor dialogs	获取当前弹窗的实例 ID	列出可见的模态窗口
+workshop.respond	确认对话框	帮我把这个弹窗取消掉	respond to an editor dialog	按 ID 点击弹窗的确认按钮	处理当前模态窗口的响应
+workshop.settings	编辑器偏好设置	改一下编辑器的配置项	read and edit editor settings	查看 EditorSettings 参数	查询编辑器选项值
+workshop.shortcuts	编辑器快捷键	改编辑器里的键盘快捷方式	change editor keyboard shortcuts	查询 editor 的快捷键绑定	查看编辑器热键配置
+workshop.plugin	重载编辑器插件	不重启编辑器重新加载这个插件	reload a live editor plugin	在当前 editor 停用插件	切换编辑器中插件启用状态
+workshop.select	选中场景节点	在编辑器里选择并聚焦这个物体	select and focus nodes in editor	把 Node3D 加入编辑器选择集	切换编辑器当前选区
+workshop.invoke	调用项目扩展	在编辑器运行已验证的自定义工具	invoke a trusted project extension	执行项目定义的 MCP 扩展函数	传参数给已注册工具扩展
+workshop.script	打开脚本定位行	让编辑器跳到脚本第八行	open a script at a line in the editor	定位到 gd 文件中的指定行	在编辑器中打开源代码文件
+workshop.code	查看代码编辑器选区	替换当前脚本里选中的文本	edit the active script buffer	读取 ScriptEditor 光标和标签页	在代码编辑器光标处插入文字
+workshop.recipe	向场景插入模板	按配方在当前场景里建一组节点	insert a recipe into the edited scene	让 editor 新增可撤销的模板层级	用场景模板创建一个子树
+workshop.instance	实例化子场景	把另一个场景作为子节点挂进来	instantiate a linked scene under a parent	在编辑器中添加 PackedScene 实例	插入保持原文件关联的场景
+workshop.install_asset	给导入模型加碰撞	在编辑器放置带碰撞体的模型	install an imported asset with a collider	给 GLB 实例生成凸包碰撞体	把已导入的网格加入场景并绑定材质
+blender.status	检查建模软件连接	看看建模窗口现在连着没有	check Blender connection status	检查 Blender MCP 端口	探测建模服务是否在线
+blender.inspect	查看建模选区	查下建模软件里物体的尺寸和修改器	inspect selected Blender objects	查看 Blender 活场景的形态键	读取建模窗口里模型的实际单位
+blender.export	导出建模选中物体	把建模软件里这个集合另存成模型文件	export selected objects from Blender	从 Blender 导出 GLB	导出建模场景里的对象层级
+blender.roundtrip	模型往返测试	把模型导入建模软件再重新导出	round trip a mesh through Blender	用 Blender 修改 GLB 材质后回导	验证模型双向转换的保真度
+blender.audit	模型资源预算	统计一下模型三角面和贴图数量	audit a folder of model assets	清点 GLB 中的 UV 和形态键	扫描一批模型有没有超面数预算
+blender.compare	批量模型差异检查	对比两个模型的骨骼和子节点顺序	compare two assets for hierarchy changes	一批 GLB 重导后对照验收	核对新旧模型的贴图和动画是否丢失
+blender.validate	离线验证模型文件	这个模型的实际大小符合预设吗	validate a model against expected dimensions	校验单个 GLB 的网格和访问器	验证导出的模型文件尺寸
+blender.send	从建模软件传模型到引擎	把当前建模选区送进游戏场景	send the selected model from Blender to Godot	将 Blender 模型导入 Godot 并放置	把建模窗口里的资产写回项目并替换
+blender.receive	从引擎回传模型	把编辑器里的对象送回建模软件	bring a Godot scene node into Blender	把选中的游戏节点导回 Blender	反向导出场景模型到建模窗口
+blender.job	建模作业进度	看看上次提交的建模任务完成了吗	look up an existing Blender job	按 ID 读取 Blender 任务状态	查询之前建模任务的回执
+build.doctor	检查构建环境	看看导出模板和工具链装齐没	diagnose export toolchain setup	检查 Android SDK 和导出模板	打包前检查构建依赖
+build.presets	查看导出预设	项目已经配置了哪些导出平台	list export presets	列出 preset 的平台与特性	读取现有打包预设名称
+build.patch	生成增量补丁	只把和上一版不同的资源打成补丁	export an incremental patch	基于旧 PCK 生成差分包	导出更新补丁文件
+build.export	导出游戏	把项目打包成能在电脑上运行的程序	build the game for Windows	同时导出 Android 和 Web 版本	发布游戏到多个平台
+build.preview	本地网页预览	想在浏览器试运行刚导出的网页游戏	start a local web preview	启动 Web 预览服务器	停止本机网页试玩服务
+build.apk	检查安卓应用签名	查看安装包的证书和包名	verify a signed Android package	读取 APK 的 SDK 和 ABI 信息	验证安卓安装包信息
+build.devices	连接的安卓设备	电脑能识别到哪些手机	list connected Android devices	列出 adb 真机序列号	查看可部署的设备列表
+build.deploy	真机安装游戏	把安装包推送到指定手机并启动	deploy an Android app to a device	根据序列号安装 APK	在安卓设备上部署测试包
+build.manifest	生成构建清单	给发布目录里的文件生成哈希清单	create an artifact manifest	生成 CycloneDX 格式的 SBOM	导出发布包的物料清单
+build.verify	校验发布文件	检查导出目录里的文件有没有被改动	verify artifacts against a manifest	根据 JSON 清单核对构建哈希	验证发布目录的完整性
+qa.animation	动画姿态验收	检查模型的骨骼动画有没有丢	compare sampled poses from animation clips	验证 GLB 动画的骨骼和形态键运动	对比同一动作各时刻的姿势
+qa.trace	逐帧采样轨迹	把角色每个物理帧的位置记下来	record a per tick state trace	采集每个 physics tick 的属性轨迹	输出物理步状态变化记录
+qa.compare_trace	离线比对轨迹	两份轨迹从哪一帧开始不一样	find the first divergence in two traces	比较两个 trace 文件中的采样差距	找出两次状态记录的首个分歧
+qa.lockstep	多个实例锁步	让两个游戏一起逐帧前进检查差异	step clients in lockstep and compare	检查双实例每个 tick 的同步漂移	同步推进多个暂停实例并比对
+qa.ui	自动测试界面操作	点按钮输入文字再验证结果	test a UI flow with clicks and assertions	用 UI 自动化拖拽控件	按步骤测试输入框和焦点切换
+qa.multiplayer	验证多人联机状态	检查现有客户端和主机的同步情况	verify active multiplayer peer topology	检查联机 authority 和属性复制	对已运行的多人实例做网络验收
+qa.session	启动临时联机测试	开一台主机两个客户端测完自动关	launch a disposable multiplayer session	启动 server 和 client 做一次性测试	一键拉起多人游戏并验证后清理
+qa.converge	检查状态收敛	等几个实例的属性稳定一致	wait for peer states to converge	连续几次确认多实例同步值稳定	检测多个运行实例最终能否达成一致
+qa.tests	运行单元测试套件	项目里有哪些自动化测试框架用例	discover and run unit test suites	生成 GUT 或 GdUnit4 测试脚手架	在副本里批量执行单元测试
+qa.explore	自动探索地图	让玩家自己走过去并试着开门	playtest a route through real input	用 WASD 自动试玩关卡	模拟玩家走到交互目标
+qa.replay	重跑探索路线	按上次试玩报告再走一遍	replay a recorded exploration route	重放 QA 探索报告检查路点	复现上次寻路试玩的操作
+qa.bug	记录问题现场	把复现步骤日志和画面整理成故障报告	file a bug with game evidence	采集运行现场生成 Bug 报告	保存碰撞和源码线索便于排查问题
+qa.test	执行回归场景用例	按步骤测试游戏失败时自动留证	run a test scenario with a failure report	运行 QA 测试脚本并捕获失败现场	执行带问题报告的玩法回归
+qa.repair	验证问题修复	在工程副本里先复现再修好后复测	verify a repair in an isolated project copy	验证 Bug 修复前后的回归结果	检查修改碰撞后能否通过原来的失败用例

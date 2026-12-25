@@ -7,6 +7,7 @@ import { tools } from '../lib/toolbox.mjs';
 import { errorResult } from '../lib/commands.mjs';
 import { fault } from '../lib/config.mjs';
 import { Scheduler } from '../lib/requests.mjs';
+import {searchMetrics} from '../lib/discovery-support.mjs';
 
 import {authorize,inventory,prompts,prompt} from '../lib/access.mjs';
 const profile=process.env.GP_PROFILE||'full';
@@ -31,6 +32,7 @@ process.stdout.on('drain',()=>{if(!closed)lines.resume();});
 const fail=(id,code,message,data)=>send({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}});
 const resources=new Resources(send);
 let negotiated=null;
+let sessionMetrics=searchMetrics();
 
 async function handle(line) {
   let msg;
@@ -64,6 +66,7 @@ async function handle(line) {
       case 'completion/complete':if(profile!=='full')return fail(id,-32601,'Unavailable');result=recipeCompletion(params);break;
       case 'initialize':
         catalogJSON=undefined;
+        sessionMetrics=searchMetrics();
         negotiated=versions.includes(params.protocolVersion)?params.protocolVersion:versions.at(-1);
         result={protocolVersion:negotiated,capabilities:{tools:{listChanged:!!selection},...(profile==='full'?{resources:{subscribe:true,listChanged:true},completions:{}}:{}),prompts:{listChanged:false}},
           serverInfo:SERVER};
@@ -99,10 +102,11 @@ async function handle(line) {
         break;
       case 'tools/call':{
         let args=params.arguments??{},name=params.name;
+        const metrics=modern?searchMetrics('request'):sessionMetrics;
         if(typeof args!=='object'||Array.isArray(args)) return fail(id,-32602,'Invalid tool arguments');
         if(compact){
           let found;
-          try{found=compact.resolve(name,args)}catch(e){return fail(id,-32602,e.message)}
+          try{found=compact.resolve(name,args,metrics)}catch(e){return fail(id,-32602,e.message)}
           if(found.answer){
             result={content:[{type:'text',text:JSON.stringify(found.answer)}],isError:false};
             if(version>='2025-06-18')result.structuredContent=found.answer;
@@ -112,7 +116,7 @@ async function handle(line) {
         }
         if(selection && name===selection.manager){
           let value;
-          try{ value=selection.change(args); changed=value.changed; }
+          try{ value=selection.change(args); changed=value.changed; if(changed)sessionMetrics=searchMetrics(); }
           catch(err){ value=errorResult(err); }
           result={content:[{type:'text',text:JSON.stringify(value)}],isError:!value.ok};
           if(version>='2025-06-18') result.structuredContent=value;
@@ -133,7 +137,7 @@ async function handle(line) {
           };
           value=await scheduler.submit(route,tool.scope??args,controller,async()=>{
             progress(1,'Running '+route);
-            const response=await tool.run(args,route==='project.catalog'?{profile,specs:selection?.list()??fixedSelection}:undefined);
+            const response=await tool.run(args,route==='project.catalog'?{profile,specs:selection?.list()??fixedSelection,metrics}:undefined);
             progress(2,'Finished '+route);
             return {ok:true,...response};
           });
