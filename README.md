@@ -246,7 +246,9 @@ default_tools_approval_mode = "approve"
 ```
 
 ### Optional Agent Skill / 附带通用 AI 技能手册
-Copy [`skills/godot-pipeline/SKILL.md`](skills/godot-pipeline/SKILL.md) into your Antigravity (`~/.gemini/config/skills/godot-pipeline/`), Codex (`~/.codex/skills/godot-pipeline/`), or Claude Code skills folder so your agent immediately masters all 3 channels, exit codes, physics stepping, and safety guards.
+For advanced workflows, copy [the optional Skill](skills/godot-pipeline/SKILL.md) into your client’s godot-pipeline skill folder. R4 includes basic guidance.
+
+可选安装上面的单文件 Skill，用于可撤销编辑、多实例回放、回归排查和资产交付验收。基础操作由 R4 内置指南覆盖。
 
 ---
 
